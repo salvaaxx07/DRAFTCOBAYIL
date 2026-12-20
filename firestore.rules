@@ -1,0 +1,57 @@
+rules_version = '2';
+// Reglas de seguridad de ELCANTADRAFT (pegar en Firestore > Reglas > Publicar).
+// - Organizador: quien tenga un documento con su UID en la colección "admins"
+//   (se crea a mano desde la consola de Firebase; nadie puede crearlo desde la web).
+// - Visitantes: entran de forma anónima; solo pueden apuntarse (su propia ficha)
+//   mientras haya un draft abierto, y borrarse.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function signupOpen() {
+      let s = get(/databases/$(database)/documents/state/main).data;
+      return s.open == true && s.phase == 'signup';
+    }
+    function validPlayer(d) {
+      let pos = ['POR', 'DFC', 'CARR', 'MCD', 'MV', 'DC'];
+      return d.keys().hasOnly(['ea', 'pos1', 'pos2', 'plat', 'at'])
+        && d.ea is string && d.ea.size() >= 3 && d.ea.size() <= 24
+        && d.pos1 in pos
+        && (!('pos2' in d) || d.pos2 == '' || (d.pos2 in pos && d.pos2 != d.pos1))
+        && d.plat in ['PS5', 'Xbox Series', 'PC']
+        && d.at is number;
+    }
+
+    match /admins/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
+    }
+
+    match /state/{doc} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner()
+        || (isSelf(uid) && signupOpen() && validPlayer(request.resource.data));
+      allow delete: if isOwner() || isSelf(uid);
+    }
+
+    match /matches/{doc} { allow read: if true; allow write: if isOwner(); }
+    match /eds/{doc}     { allow read: if true; allow write: if isOwner(); }
+    match /sanc/{doc}    { allow read: if true; allow write: if isOwner(); }
+
+    match /visits/{uid} {
+      allow read: if isOwner() || isSelf(uid);
+      allow write: if isOwner()
+        || (isSelf(uid) && request.resource.data.keys().hasOnly(['days', 'sec']));
+      allow delete: if isOwner();
+    }
+  }
+}

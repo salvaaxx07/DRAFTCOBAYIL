@@ -359,7 +359,7 @@ dialog ul{padding-left:20px}
 </div></section>
 
 <section data-v class="alt panel" id="panel"><div class="w">
-  <div class="sh"><div><h2>Panel del organizador</h2><p class="lead">Solo lo ves y lo tocas tú, como dueño de la página. No hay contraseñas: lo comprueba Claude.</p></div><a class="btn" href="#sala">Ir a la sala</a></div>
+  <div class="sh"><div><h2>Panel del organizador</h2><p class="lead">Solo lo ves y lo tocas tú, como dueño de la página. Entras con tu cuenta de Google desde el pie de la página; nadie más puede.</p></div><a class="btn" href="#sala">Ir a la sala</a></div>
   <div class="two">
     <div class="box">
       <h3>1 · Edición e inscripción</h3>
@@ -444,7 +444,7 @@ dialog ul{padding-left:20px}
     <p id="fLinks"></p>
   </div>
   <div><h3>Mapa de la web</h3><ul><li><a href="#inicio">Inicio</a></li><li><a href="#sala">Sala y pizarra 3D</a></li><li><a href="#apuntados">Apuntados</a></li><li><a href="#apuntarse">Apuntarme</a></li><li><a href="#partidos">Partidos</a></li></ul></div>
-  <div><h3>&nbsp;</h3><ul><li><a href="#ranking">Ranking</a></li><li><a href="#historial">Historial</a></li><li><a href="#normas">Normas</a></li><li><button data-open="dPriv">Privacidad</button></li><li><button data-open="dTerms">Términos</button></li></ul></div>
+  <div><h3>&nbsp;</h3><ul><li><a href="#ranking">Ranking</a></li><li><a href="#historial">Historial</a></li><li><a href="#normas">Normas</a></li><li><button data-open="dPriv">Privacidad</button></li><li><button data-open="dTerms">Términos</button></li><li><button id="bOrg" type="button">Entrar como organizador</button></li></ul><p id="orgInfo" class="note" hidden></p></div>
 </div></footer>
 
 <nav class="bot" aria-label="Menú rápido">
@@ -466,7 +466,7 @@ dialog ul{padding-left:20px}
   <button class="btn x close" data-close aria-label="Cerrar">✕</button>
   <h2 id="dPrivT">Privacidad</h2>
   <p><b>Qué se guarda.</b> Si te apuntas: ID de EA, posiciones, plataforma y la hora de alta. Para la analítica: cuántas veces se abre la web cada día y qué secciones se ven, con un identificador anónimo que no es tu nombre ni tu correo. Los resultados y el nivel se guardan por ID de EA.</p>
-  <p><b>Dónde.</b> En la base de datos de esta página, alojada en Claude (Anthropic). Tu navegador solo recuerda el aviso de almacenamiento y tus filtros.</p>
+  <p><b>Dónde.</b> En la base de datos de esta página, alojada en Google Firebase. Tu navegador solo recuerda el aviso de almacenamiento y tus filtros.</p>
   <p><b>Quién lo ve.</b> La lista de apuntados, los equipos y el ranking los ve todo el que abre la página. La analítica solo la ve el organizador.</p>
   <p><b>Cómo borrarlo.</b> Puedes borrarte con el botón “Borrarme” en Apuntarme. Para borrar tu historial del ranking o tu analítica, pídeselo al organizador por el grupo del draft: lo quita desde su panel.</p>
   <button class="btn" data-close>Entendido</button>
@@ -500,6 +500,7 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
+<script src="firebase-config.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

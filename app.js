@@ -196,10 +196,10 @@ $('fSign').addEventListener('submit',async e=>{
   ok&=fieldErr('age',$('age').checked?'':'Tienes que tener 14 años o más.');
   if(!ok)return;
   if(!(S.open&&S.phase==='signup'&&whenDate()))return say('mSign','Ahora no hay ningún draft abierto.',1);
-  if(!me&&!demo)return say('mSign','Inicia sesión en Claude para apuntarte.',1);
+  if(!me&&!demo)return say('mSign','Aún no hay conexión con la base de datos. Recarga la página e inténtalo otra vez.',1);
   const id=me||(me='demo-me');
   try{await put('players',id,{ea,pos1:p1,pos2:p2,plat,at:P[id]?.at||Date.now()});delete $('fSign').dataset.touched;say('mSign','¡Dentro! Ya estás en la lista.')}
-  catch{say('mSign','No se pudo guardar. Pide al organizador permiso para participar en la página.',1)}
+  catch{say('mSign','No se pudo guardar. Comprueba que el draft sigue abierto y vuelve a intentarlo.',1)}
 });
 $('bOut').onclick=async()=>{if(!me||!await ask('¿Borrarte del draft?','Saldrás de la lista de apuntados.'))return;try{await put('players',me,null);$('fSign').reset();delete $('fSign').dataset.touched;say('mSign','Te has borrado.')}catch{say('mSign','No se pudo borrar.',1)}};
 $('fq').oninput=renderPlayers;$('fFree').onchange=()=>{store.set('cd-free',$('fFree').checked?'1':'');renderPlayers()};$('rq').oninput=renderRank;
@@ -430,20 +430,48 @@ function startDemo(){
 }
 
 // ================= arranque =================
-render();
-const fb=setTimeout(startDemo,10000);
+const FBC=window.FB_CONFIG;const useFB=!window.claude?.use&&!!FBC?.apiKey;
+const SDK='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No carga '+src));document.head.appendChild(s)});
+let fbAuth=null;
+function dbDown(msg){const b=$('demo');b.textContent=msg;b.hidden=false;progress('datos');ready=true;route()}
+// Conecta con Firebase: visitantes anónimos; el organizador entra con Google y se reconoce por la colección "admins".
+async function connectFB(){
+  await loadJs(SDK+'app-compat.js');await Promise.all([loadJs(SDK+'auth-compat.js'),loadJs(SDK+'firestore-compat.js')]);
+  const app=firebase.initializeApp(FBC);fbAuth=app.auth();
+  const fdb=app.firestore();fdb.settings({ignoreUndefinedProperties:true});
+  if(FBC.emulator){fbAuth.useEmulator('http://127.0.0.1:9099');fdb.useEmulator('127.0.0.1',8085)}
+  let u=await new Promise(r=>{const off=fbAuth.onAuthStateChanged(x=>{off();r(x)})});
+  if(!u)u=(await fbAuth.signInAnonymously()).user;
+  const usr={id:async()=>u.uid,isOwner:async()=>{if(u.isAnonymous)return false;try{return(await fdb.doc('admins/'+u.uid).get()).exists}catch{return false}},google:!u.isAnonymous,uid:u.uid,email:u.email};
+  return{db:fdb,user:usr}
+}
+function orgBox(){
+  const b=$('bOrg');if(!b)return;
+  if(!useFB){b.parentElement.hidden=true;return}
+  const g=user?.google;b.textContent=g?'Salir del modo organizador':'Entrar como organizador';
+  const n=$('orgInfo');n.hidden=!(g&&!admin);
+  if(g&&!admin)n.innerHTML=`Has entrado con ${esc(user.email||'Google')}, pero esta cuenta no es organizadora. Tu código: <code>${esc(user.uid)}</code>. Para activarla, crea en Firestore un documento con ese código en la colección <b>admins</b>.`;
+}
+$('bOrg')?.addEventListener('click',async()=>{
+  if(!fbAuth)return;
+  try{if(user?.google){await fbAuth.signOut()}else{await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}location.reload()}
+  catch(e){if(e?.code!=='auth/popup-closed-by-user')alert('No se pudo entrar: '+(e?.message||e))}
+});
+render();orgBox();
+const fb=useFB?null:setTimeout(startDemo,10000);
 (async()=>{
   try{
-    db=await window.claude?.use?.('db');if(!db){clearTimeout(fb);return startDemo()}
-    user=await window.claude.use('user');
+    if(useFB){({db,user}=await connectFB())}
+    else{db=await window.claude?.use?.('db');if(!db){clearTimeout(fb);return startDemo()}user=await window.claude.use('user')}
     admin=(await user?.isOwner?.())??false;
     try{me=await user?.id()}catch{}
-    if(admin)document.querySelectorAll('.adm').forEach(e=>e.hidden=false);ready=true;route();
+    if(admin)document.querySelectorAll('.adm').forEach(e=>e.hidden=false);ready=true;route();orgBox();
     const need=new Set(['state','players']);const got=s=>{need.delete(s);if(!need.size&&!live){live=true;clearTimeout(fb);progress('datos');trackVisit()}};
     const sub=(col,setter)=>db.collection(col).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());setter(o);got(col);render()},e=>{console.warn(col,e);got(col)});
     db.doc('state/main').onSnapshot(sn=>{if(sn.exists)S={...DEF,...sn.data()};const n=S.picks.length;if(prevPicks!=null&&n>prevPicks&&live)announce();prevPicks=n;got('state');render()},e=>{console.warn(e);got('state')});
     sub('players',o=>P=o);sub('matches',o=>M=o);sub('eds',o=>E=o);sub('sanc',o=>SA=o);
     if(admin)sub('visits',o=>{VALL=o});
-  }catch(e){console.warn(e);clearTimeout(fb);startDemo()}
+  }catch(e){console.warn(e);clearTimeout(fb);if(useFB)dbDown('No se pudo conectar con la base de datos. Revisa tu conexión y recarga la página.');else startDemo()}
 })();
 }
