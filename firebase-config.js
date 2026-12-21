@@ -1,4 +1,4 @@
-// Configuración de Firebase de ANORMALESDRAFT.
+// Configuración de Firebase de DRAFT COBAYIL.
 // Pega aquí el objeto "firebaseConfig" que te da Firebase en
 // Configuración del proyecto > Tus apps > App web.
 // Estos datos NO son secretos: identifican el proyecto. La seguridad la ponen

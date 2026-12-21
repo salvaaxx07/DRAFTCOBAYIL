@@ -1,4 +1,4 @@
-# ANORMALESDRAFT
+# DRAFT COBAYIL
 
 Web para organizar drafts de clubes pro no oficiales de EA FC. Los jugadores se apuntan con su ID de EA y su posición, y 2, 4 u 8 capitanes eligen libremente por rondas en serpiente.
 
