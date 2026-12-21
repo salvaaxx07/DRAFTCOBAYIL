@@ -237,7 +237,7 @@ $('bInfo').onclick=()=>{
   saveState({edName:$('edName').value.trim().slice(0,40)||'Edición',when:d&&h?d+'T'+h:'',twitch:$('twitch').value.trim(),discord:$('discord').value.trim()}).then(k=>k&&say('mInfo','Datos guardados.'));
 };
 $('bOpen').onclick=()=>{if(!S.open&&!whenDate())return say('mInfo','Primero guarda el día y la hora del draft.',1);saveState({open:!S.open})};
-$('bCopyAviso').onclick=async()=>{const w=whenDate();const txt=`⚡ ELCANTADRAFT · ${S.edName}\nInscripción ${S.open?'ABIERTA':'cerrada'}${w?'\nDraft: '+w.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''}\nApúntate con tu ID de EA y tu posición en la web del draft.${S.twitch?'\nDirecto: '+S.twitch:''}`;try{await navigator.clipboard.writeText(txt);say('mInfo','Aviso copiado.')}catch{say('mInfo','No se pudo copiar.',1)}};
+$('bCopyAviso').onclick=async()=>{const w=whenDate();const txt=`⚡ ANORMALESDRAFT · ${S.edName}\nInscripción ${S.open?'ABIERTA':'cerrada'}${w?'\nDraft: '+w.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''}\nApúntate con tu ID de EA y tu posición en la web del draft.${S.twitch?'\nDirecto: '+S.twitch:''}`;try{await navigator.clipboard.writeText(txt);say('mInfo','Aviso copiado.')}catch{say('mInfo','No se pudo copiar.',1)}};
 $('fMan').addEventListener('submit',async e=>{
   e.preventDefault();const ea=$('mEa').value.trim(),p1=$('mP1').value,p2=$('mP2').value;
   const err=!EA_RE.test(ea)?'ID de EA no válido (3-24 caracteres).':Object.values(P).some(p=>low(p.ea)===low(ea))?'Ese ID ya está en la lista.':!p1?'Falta la posición principal.':'';
@@ -270,7 +270,7 @@ $('bStart').onclick=async()=>{
 };
 $('bClockReset').onclick=()=>saveState({turnAt:Date.now()});
 $('bUndo').onclick=()=>saveState({picks:S.picks.slice(0,-1),phase:'draft',turnAt:Date.now()});
-$('bCopyRes').onclick=async()=>{const txt=`⚡ ELCANTADRAFT · ${S.edName}\n\n`+S.caps.map((c,ci)=>`${club(ci)}\n`+roster(ci).map(x=>`  ${x.pos} · ${x.ea}${x.cap?' (C)':''}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);say('mRes','Plantillas copiadas.')}catch{say('mRes','No se pudo copiar.',1)}};
+$('bCopyRes').onclick=async()=>{const txt=`⚡ ANORMALESDRAFT · ${S.edName}\n\n`+S.caps.map((c,ci)=>`${club(ci)}\n`+roster(ci).map(x=>`  ${x.pos} · ${x.ea}${x.cap?' (C)':''}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);say('mRes','Plantillas copiadas.')}catch{say('mRes','No se pudo copiar.',1)}};
 $('bNew').onclick=async()=>{
   if(!await ask('¿Cerrar la edición?','Se guarda en el historial con su campeón, se vacía la lista de apuntados y empieza una edición nueva. Capitanes y rondas se mantienen.'))return;
   const B=bracket(),fin=B[B.length-1].ms[0];

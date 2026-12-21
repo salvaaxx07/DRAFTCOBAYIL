@@ -1,5 +1,5 @@
 rules_version = '2';
-// Reglas de seguridad de ELCANTADRAFT (pegar en Firestore > Reglas > Publicar).
+// Reglas de seguridad de ANORMALESDRAFT (pegar en Firestore > Reglas > Publicar).
 // - Organizador: quien tenga un documento con su UID en la colección "admins"
 //   (se crea a mano desde la consola de Firebase; nadie puede crearlo desde la web).
 // - Visitantes: entran de forma anónima; solo pueden apuntarse (su propia ficha)
