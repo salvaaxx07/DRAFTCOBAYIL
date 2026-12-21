@@ -80,6 +80,7 @@ nav.bot{display:none}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1a1214f5 0%,#1a1214a8 38%,#1a121420 75%)}
 .cover .w{position:relative;z-index:1;width:100%;padding-bottom:26px}
 .cover .lead{color:#e6dcdc}
+@media(max-width:600px){.cover::after{background:linear-gradient(0deg,#1a1214f7 0%,#1a1214d9 55%,#1a121499 100%)}}
 #nf img{width:min(300px,72vw);height:auto;border-radius:20px;box-shadow:0 24px 60px #0008;border:4px solid var(--y)}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center;position:relative;z-index:1}
 @media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
@@ -338,7 +339,7 @@ dialog ul{padding-left:20px}
 </div></section>
 
 <section data-v class="dark" id="partidos">
-  <div class="cover"><img src="campeones.webp" alt="Jugadores con camiseta amarilla celebran levantando un trofeo bajo confeti rojo y amarillo" width="1200" height="800" style="object-position:center 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Partidos</h2><p class="lead" id="pLead">El cuadro se monta solo al terminar el draft: con 2 equipos hay final, con 4 semis y final, con 8 cuartos, semis y final.</p></div><a class="btn" href="#ranking">Ver el ranking</a></div></div></div>
+  <div class="cover"><img src="campeones.webp" alt="Cobayas y dos cerditos con camiseta roja y medallas levantan una copa dorada bajo fuegos artificiales, confeti y almendras" width="1400" height="788" style="object-position:center 5%"><div class="w"><div class="sh" style="margin:0"><div><h2>Partidos</h2><p class="lead" id="pLead">El cuadro se monta solo al terminar el draft: con 2 equipos hay final, con 4 semis y final, con 8 cuartos, semis y final.</p></div><a class="btn" href="#ranking">Ver el ranking</a></div></div></div>
 <div class="w">
   <div class="bracket" id="bracket"></div>
   <div id="champ"></div>
