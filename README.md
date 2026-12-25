@@ -21,7 +21,7 @@ Los datos (apuntados, estado del draft, partidos, sanciones, historial y visitas
 3. **Activa los inicios de sesión.** Ve a Compilación > Authentication > Comenzar > Método de acceso y activa **Anónimo** y **Google**.
 4. **Crea la base de datos.** Ve a Compilación > Firestore Database > Crear base de datos, elige la ubicación `eur3 (Europe)` y "modo de producción". En la pestaña **Reglas**, borra lo que haya, pega el contenido de `firestore.rules` y pulsa "Publicar".
 5. **Publica la web** (elige una opción):
-   - *GitHub Pages*: el repositorio tiene que ser público, salvo que tengas GitHub Pro. Ve a Settings > Pages, elige la rama `main` y la carpeta `/ (root)`, y guarda. La web queda en `https://salvaaxx07.github.io/ELCANTADRAFT/`.
+   - *GitHub Pages*: el repositorio tiene que ser público, salvo que tengas GitHub Pro. Ve a Settings > Pages, elige la rama `main` y la carpeta `/ (root)`, y guarda. La web queda en `https://salvaaxx07.github.io/DRAFTCOBAYIL/`.
    - *Netlify*: funciona con el repositorio privado. En https://app.netlify.com pulsa "Add new site > Import from Git" y elige este repositorio. No hace falta comando de build.
 6. **Autoriza el dominio.** En Authentication > Configuración > Dominios autorizados, añade el dominio de la web (`salvaaxx07.github.io` o el de Netlify).
 7. **Hazte organizador.** Abre la web, pulsa "Entrar como organizador" en el pie de página y entra con tu cuenta de Google. Aparecerá tu código. En Firestore Database > Datos, pulsa "Iniciar colección", llámala `admins`, usa tu código como "ID del documento", añade un campo `ok` de tipo boolean con valor `true` y guarda. Recarga la web: ya verás el Panel.
