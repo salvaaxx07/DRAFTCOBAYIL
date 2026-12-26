@@ -89,7 +89,7 @@ function renderHero(){
 function whenDate(){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(S.when||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null}
 function tick(){
   const t=turn(),c=$('bClock');
-  if(t&&S.turnAt){const left=Math.max(0,Math.ceil(S.secs-(Date.now()-S.turnAt)/1000));c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('hot',left<=10);if(left===0&&admin&&$('autoPick').checked)autoPick()}else c.textContent='';
+  if(t&&S.turnAt){const left=Math.max(0,Math.ceil(S.secs-(Date.now()-S.turnAt)/1000));c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('hot',left<=10);const sc=$('sClock');if(sc){sc.textContent=c.textContent;sc.classList.toggle('hot',left<=10)}if(left===0&&admin&&$('autoPick').checked)autoPick()}else c.textContent='';
   const w=whenDate(),cd=$('cd');
   if(w&&S.phase==='signup'){const ms=w-Date.now(),day=w.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+', '+w.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     let rest='';if(ms>0){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);rest=` · faltan ${d?d+' d ':''}${h} h ${mi} min`}else rest=' · ¡ya toca!';
@@ -100,15 +100,30 @@ function renderTeams(){
   const t=turn(),per=S.rounds.length;
   $('teams').innerHTML=S.caps.map((c,ci)=>{
     const ro=roster(ci),mine=ro.filter(x=>!x.cap);
-    const li=x=>`<li>${admin?'':`<span class="ps">${esc(x.pos)}</span>`}${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${esc(x.ea)}${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
+    const lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000;
+    const li=x=>`<li class="${x.cap?'capr':''}${fresh&&x.i===lastI?' new':''}">${admin?'':`<span class="ps">${esc(x.pos)}</span>`}${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${esc(x.ea)}${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
     const empty=Array.from({length:Math.max(0,per-mine.length)},(_,i)=>`<li class="empty"><span class="ps">R${mine.length+i+1}</span><span>Por elegir</span></li>`).join('');
     const ord=S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:'';
-    return `<div class="team${t&&t.cap===ci?' now':''}"><header><span class="sw" style="background:${TC[ci%8][0]}"></span><h3>${esc(club(ci))}</h3></header><div class="cap">Capitán: ${esc(c.name||'por decidir')}${ord}</div><ol>${ro.map(li).join('')}${empty}</ol></div>`;
+    return `<div class="team${t&&t.cap===ci?' now':''}" style="--tc:${TC[ci%8][0]}"><header><span class="sw"></span><h3>${esc(club(ci))}</h3><span class="cnt">${mine.length}/${per}</span></header><div class="cap">Capitán: <b>${esc(c.name||'por decidir')}</b>${ord}${t&&t.cap===ci?' <span class="elig">Eligiendo</span>':''}</div><ol>${ro.map(li).join('')}${empty}</ol></div>`;
   }).join('');
+  renderLive(t);
   if(view3d>=S.caps.length)view3d=0;
   $('tTabs').innerHTML=S.caps.map((c,i)=>`<button type="button" data-v3="${i}" aria-pressed="${i===view3d}">${esc(club(i))}</button>`).join('');
   const r=roster(view3d);$('xiTitle').textContent='Alineación de '+club(view3d);
   $('xiList').innerHTML=r.map(x=>`<li>${esc(x.ea)} ${chip(x.pos)}${x.cap?' <span class="tag">capitán</span>':''}</li>`).join('')||'<li class="note">Todavía sin jugadores.</li>';
+}
+function renderLive(t){
+  const el=$('live');if(!el)return;const tot=S.caps.length*S.rounds.length,n=S.picks.length,pc=tot?Math.round(n/tot*100):0;
+  if(S.phase==='draft'&&t){const c=S.caps[t.cap]||{},lp=S.picks[n-1],lpl=lp&&P[lp.pid];
+    el.className='live on';
+    el.innerHTML=`<div class="lv1"><span class="onair">En directo</span><span class="lr">Ronda ${t.round+1} de ${S.rounds.length} · fichaje ${n+1} de ${tot}</span></div>
+    <div class="lv2"><div class="lt">${shirt(roster(t.cap)[0]?.pos||'MV',t.cap,`${c.name||club(t.cap)}, capitán`)}<div><small>Le toca a</small><b>${esc(club(t.cap))}</b>${c.name?`<span>Capitán: ${esc(c.name)}</span>`:''}</div></div><div class="lc"><small>Tiempo</small><b id="sClock">–</b></div></div>
+    <div class="lbar"><i style="width:${pc}%"></i></div>
+    ${lpl?`<div class="lp"><small>Último fichaje</small>${shirt(lp.pos||lpl.pos1,lp.cap,`${lpl.ea}, ${PNAME[lp.pos||lpl.pos1]||''}`)}<b>${esc(lpl.ea)}</b><span>→ ${esc(club(lp.cap))}</span></div>`:'<div class="lp"><small>Último fichaje</small><span>Todavía nadie: ¡empieza el primero!</span></div>'}`}
+  else if(S.phase==='signup'){const w=whenDate();el.className='live';
+    el.innerHTML=`<div class="lv1"><span class="onair off">Antes del draft</span><span class="lr">${plist().length} apuntados</span></div><div class="lv2"><div class="lt"><div><small>${w?'Próximo draft':'Aún sin fecha'}</small><b>${w?esc(w.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})):'El organizador avisará'}</b><span>${S.open?'La inscripción está abierta':'La inscripción está cerrada'}</span></div></div>${S.open?'<a class="btn" href="#apuntarse">Apuntarme</a>':''}</div>`}
+  else{el.className='live done';
+    el.innerHTML=`<div class="lv1"><span class="onair off">Draft terminado</span><span class="lr">${n} fichajes</span></div><div class="lv2"><div class="lt"><div><small>${esc(S.edName||'Edición')}</small><b>Plantillas cerradas 🏆</b><span>Ahora toca jugar: mira el cuadro.</span></div></div><a class="btn" href="#partidos">Ver partidos</a></div><div class="lbar"><i style="width:100%"></i></div>`}
 }
 function renderPlayers(){
   const t=turn(),tk=takenMap(),list=plist(),q=low($('fq').value),free=$('fFree').checked;

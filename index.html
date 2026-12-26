@@ -121,9 +121,41 @@ section.dark{background:var(--night);color:var(--chalk)}
 .lead{color:var(--mute);max-width:65ch;margin:6px 0 0}
 section.dark .lead{color:#b9c9bf}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.team{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.team.now{outline:4px solid var(--y);outline-offset:-1px}
-.team header{position:static;display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--pitch);border:0;color:var(--chalk)}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px #1a121417;transition:transform .25s,box-shadow .25s}
+.team:hover{transform:translateY(-2px);box-shadow:0 16px 32px #1a121426}
+.team.now{outline:4px solid var(--y);outline-offset:-1px;animation:tglow 1.8s ease-in-out infinite}
+@keyframes tglow{50%{box-shadow:0 0 0 8px #ffd23f40,0 16px 32px #1a121426}}
+.team header{position:static;display:flex;gap:10px;align-items:center;padding:12px 14px;background:linear-gradient(100deg,var(--pitch2),var(--pitch) 60%,#d4213f);border:0;border-left:7px solid var(--tc);color:var(--chalk)}
+.team header .sw{display:none}
+.team header h3{flex:1}
+.team .cnt{font:800 14px Archivo,sans-serif;background:#00000038;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.team .cap b{color:var(--ink)}
+.elig{display:inline-block;margin-left:6px;background:var(--y);color:var(--yk);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:2px 8px;animation:pulse 1.4s infinite}
+.team li.capr{background:light-dark(#fff6d6,#2b2316)}
+.team li .shirt{width:40px;height:40px}
+.team li.empty span:last-child{flex:1;border:1.5px dashed var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.team li.new{animation:inpick 1.2s ease-out}
+@keyframes inpick{0%{background:#ffd23f;transform:scale(.96)}60%{background:#ffd23f66}100%{background:transparent;transform:none}}
+.live{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:20px 22px;margin-bottom:22px;color:var(--chalk);background:#1a1214;box-shadow:0 14px 34px #1a121433}
+.live::before{content:"";position:absolute;inset:0;z-index:-2;background:url(t-apuntados.webp) right center/cover;opacity:.55}
+.live::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1a1214 0%,#1a1214e6 55%,#1a121480 100%)}
+.live:empty{display:none}
+.lv1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.onair{display:inline-flex;align-items:center;gap:8px;background:#e11d48;color:#fff;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:5px 12px}
+.onair::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.onair.off{background:#ffffff22}.onair.off::before{animation:none;background:var(--y)}
+@keyframes blink{50%{opacity:.2}}
+.lr{color:#cdbfc1;font-weight:600;font-size:14px}
+.lv2{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px}
+.lt{display:flex;align-items:center;gap:14px}.lt .shirt{width:72px;height:72px;filter:drop-shadow(0 6px 10px #0007)}
+.lt small,.lc small,.lp small{display:block;color:#cdbfc1;font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.lt b{display:block;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(28px,4.4vw,46px);line-height:1;color:var(--y);text-transform:uppercase}
+.lt span{color:#e6dcdc;font-size:14px}
+.lc{text-align:center;background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:8px 18px;min-width:110px}
+.lc b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:44px;line-height:1}
+.lbar{height:8px;border-radius:99px;background:#ffffff1f;margin-top:16px;overflow:hidden}.lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--y),#ff9f1c);border-radius:99px;transition:width .6s}
+.lp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:15px}.lp small{width:100%}.lp .shirt{width:38px;height:38px}.lp b{font-size:17px}.lp span{color:#e6dcdc}
+.p3d .stage{box-shadow:0 14px 34px #1a121433;border:3px solid #ffffff10}
 .team header h3{margin:0;font-size:22px;overflow-wrap:anywhere}
 .team .cap{padding:8px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
 .team ol{list-style:none;margin:0;padding:6px 0}
@@ -308,6 +340,7 @@ dialog ul{padding-left:20px}
 <section data-v id="sala">
   <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:center 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><a class="btn" href="#pizarra">Ver la pizarra 3D</a></div></div></div>
 <div class="w">
+  <div class="live" id="live" aria-live="polite"></div>
   <div class="teams" id="teams"></div>
   <div class="p3d" id="pizarra">
     <div>
