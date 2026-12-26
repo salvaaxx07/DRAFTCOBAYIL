@@ -209,6 +209,24 @@ details.ed summary span{font-weight:500;color:var(--mute);font-size:15px}
 section.dark input,section.dark textarea{background:#0f2a1e;color:var(--chalk);border-color:#2b5a45}
 section.dark .btn.x{box-shadow:inset 0 0 0 1.5px #ffffff44}
 .panel h3{margin-top:4px}
+.phead{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:24px;margin-bottom:22px;color:var(--chalk);background:#1a1214;box-shadow:0 14px 34px #1a121433}
+.phead::before{content:"";position:absolute;inset:0;z-index:-2;background:url(t-sala.webp) right center/cover}
+.phead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1a1214 0%,#1a1214eb 50%,#1a121499 100%)}
+.phead .pt{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.phead .pt>div{flex:1;min-width:220px}.phead h2{margin:0}.phead .lead{color:#e6dcdc;margin:4px 0 0}
+.phead .pt img{width:84px;height:auto;filter:drop-shadow(0 8px 14px #0008)}
+.pstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.pstat div{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;backdrop-filter:blur(4px)}
+.pstat small{display:block;color:#cdbfc1;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.pstat b{display:block;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:22px;margin-top:2px}
+.pstat .on b{color:#7ee2a8}.pstat .live b{color:var(--y)}.pstat .off b{color:#ff9d8f}
+.pstat .on b::before,.pstat .live b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:middle;box-shadow:0 0 0 4px #ffffff1a}
+@media(max-width:860px){.pstat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel .box{border:0;border-top:5px solid var(--pitch);box-shadow:0 12px 30px #1a12141f}
+.panel .box>h3,.panel .blk>h3{display:flex;align-items:center;gap:8px}
+.panel .box>h3::before,.panel .blk>h3::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--y)}
+.plist{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.plist thead th{position:sticky;top:0;z-index:1;background:var(--card)}
+.plist select{min-width:86px}.pn{display:inline-flex;align-items:center;gap:8px}.pn .shirt{width:30px;height:30px}
 .panel .blk{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .capr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
@@ -374,7 +392,7 @@ dialog ul{padding-left:20px}
 </div></section>
 
 <section data-v class="alt panel" id="panel"><div class="w">
-  <div class="sh"><div><h2>Panel del organizador</h2><p class="lead">Solo lo ves y lo tocas tú, como dueño de la página. Entras con tu cuenta de Google desde el pie de la página; nadie más puede.</p></div><a class="btn" href="#sala">Ir a la sala</a></div>
+  <div class="phead"><div class="pt"><img src="escudo.webp" alt="" width="84" height="85"><div><h2>Panel del organizador</h2><p class="lead">Solo lo ves y lo tocas tú: entras con tu cuenta de Google desde el pie de la página.</p></div><a class="btn" href="#sala">Ir a la sala</a></div><div class="pstat" id="pStat"></div></div>
   <div class="two">
     <div class="box">
       <h3>1 · Edición e inscripción</h3>
@@ -397,7 +415,7 @@ dialog ul{padding-left:20px}
       </div>
       <div class="blk">
         <h3 id="lstTitle">Apuntados</h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Principal</th><th>Segunda</th><th>Alta</th><th></th></tr></thead><tbody id="tPlayers"></tbody></table></div>
+        <div class="scroll plist"><table class="stack"><thead><tr><th>ID</th><th>Principal</th><th>Segunda</th><th>Alta</th><th></th></tr></thead><tbody id="tPlayers"></tbody></table></div>
       </div>
       <div class="blk">
         <h3>Sanciones y baneos</h3>
@@ -433,7 +451,7 @@ dialog ul{padding-left:20px}
       </div>
       <div class="blk">
         <h3>Analítica propia</h3>
-        <p class="note">Sin datos personales: cuenta visitas de miembros con sesión iniciada con un identificador anónimo. Las visitas por enlace público no se cuentan.</p>
+        <p class="note">Sin datos personales: cada visitante cuenta con un identificador anónimo, sin nombre ni correo.</p>
         <div class="kpi" id="kpi"></div>
         <div class="chartbox"><canvas id="chVis" role="img" aria-label="Visitas por día en las últimas dos semanas"></canvas></div>
         <div class="scroll"><table><thead><tr><th>Sección</th><th class="num">Vistas</th></tr></thead><tbody id="tSec"></tbody></table></div>
