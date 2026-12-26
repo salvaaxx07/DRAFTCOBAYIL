@@ -33,11 +33,17 @@ main>[data-v]:not(.on){display:none}
 nav.top a[aria-current=page]{background:var(--y);color:var(--yk)}
 nav.bot a[aria-current=page]:not(.y){color:var(--y)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.tiles a{display:grid;gap:4px;padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;min-height:96px}
-.tiles a:hover{border-color:var(--hl)}
-.tiles b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:26px}
-.tiles span{color:var(--mute);font-size:15px}
-.tiles a.y{background:var(--y);color:var(--yk);border-color:var(--y)}.tiles a.y span{color:var(--yk)}
+.tiles a{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:end;gap:2px;padding:18px;border-radius:16px;background:#1a1214;color:#fbf7f5;text-decoration:none;min-height:168px;box-shadow:0 8px 22px #1a121433;transition:transform .25s,box-shadow .25s}
+.tiles a::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover;transition:transform .6s}
+.tiles a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#1a1214f5 0%,#1a1214b3 42%,#1a121426 100%)}
+.tiles a:hover{transform:translateY(-4px);box-shadow:0 14px 30px #1a121455}.tiles a:hover::before{transform:scale(1.07)}
+.tiles b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:30px;text-transform:uppercase;letter-spacing:.01em}
+.tiles span{color:#eadfdf;font-size:15px}
+.tiles a.y{box-shadow:inset 0 0 0 3px var(--y),0 8px 22px #1a121433}.tiles a.y b{color:var(--y)}
+.tiles a.y::after{background:linear-gradient(0deg,#1a1214f5 0%,#1a1214a6 45%,#ffd23f33 100%)}
+.flogo{display:flex;align-items:center;gap:10px}.flogo img{width:40px;height:auto}
+.rv{opacity:0;transform:translateY(16px)}.tiles a.rv{transition:opacity .5s,transform .45s,box-shadow .25s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 .team li select{min-height:36px;padding:2px 4px;font-size:14px;width:74px;flex:none;margin-left:auto}
 .team li>span:not(.ps){flex:1;overflow-wrap:break-word}.team li .tag{display:block;font-size:12px}
 *{box-sizing:border-box;min-width:0}
@@ -53,7 +59,7 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:20;background:var(--night);color:var(--chalk);border-bottom:3px solid var(--y)}
 header .w{display:flex;align-items:center;gap:14px;min-height:62px}
 .logo{display:flex;align-items:center;gap:10px;font-family:'Big Shoulders Display',Impact,sans-serif;font-size:22px;text-decoration:none;margin-right:auto;white-space:nowrap}
-.logo img{width:36px;height:39px}.logo b{color:var(--y);font-weight:900}
+.logo img{width:44px;height:44px}.logo b{color:var(--y);font-weight:900}
 nav.top{display:flex;gap:2px;overflow-x:auto}
 nav.top a{text-decoration:none;padding:10px 11px;border-radius:8px;font-weight:600;white-space:nowrap;font-size:16px}
 nav.top a:hover{background:#ffffff1f}
@@ -243,7 +249,7 @@ dialog ul{padding-left:20px}
 <body>
 <div id="prog" role="progressbar" aria-label="Carga de la página" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <header><div class="w">
-  <a class="logo" href="#inicio"><img src="escudo.webp" alt="Escudo de DRAFT COBAYIL: un micrófono amarillo con un rayo sobre franjas rojas" width="36" height="39"><span>DRAFT <b>COBAYIL</b></span></a>
+  <a class="logo" href="#inicio"><img src="escudo.webp" alt="Escudo de DRAFT COBAYIL: una cobaya con camiseta roja, micrófono y balón" width="36" height="36"><span>DRAFT <b>COBAYIL</b></span></a>
   <nav class="top" aria-label="Apartados"><a href="#inicio">Inicio</a><a href="#sala">Sala</a><a href="#apuntados">Apuntados</a><a href="#partidos">Partidos</a><a href="#ranking">Ranking</a><a href="#historial">Historial</a><a href="#normas">Normas</a><a href="#panel" class="adm" hidden>Panel</a></nav>
   <a class="btn sm" href="#apuntarse">Apuntarme</a>
 </div></header>
@@ -253,7 +259,7 @@ dialog ul{padding-left:20px}
 <div data-v id="inicio"><div class="hero"><div class="w hgrid">
   <div>
     <span class="pill" id="stPill"><i></i><span>Cargando…</span></span>
-    <div class="brand"><img src="escudo.webp" alt="Escudo de DRAFT COBAYIL con un micrófono, un rayo y ondas de sonido" width="130" height="141"><h1>DRAFT <b>COBAYIL</b></h1></div>
+    <div class="brand"><img src="escudo.webp" alt="Escudo de DRAFT COBAYIL: una cobaya con camiseta roja canta al micrófono y pisa un balón" width="130" height="131"><h1>DRAFT <b>COBAYIL</b></h1></div>
     <p class="l">Te apuntas con tu ID de EA y tu posición, los capitanes eligen por rondas y cada fichaje se canta en directo.</p>
     <p class="cd" id="cd" hidden></p>
     <div class="row"><a class="btn" href="#apuntarse">Apuntarme al draft</a><a class="btn g" href="#sala">Ver la sala</a></div>
@@ -270,13 +276,13 @@ dialog ul{padding-left:20px}
 <section class="alt"><div class="w">
   <h2>Apartados</h2>
   <div class="tiles">
-    <a href="#sala"><b>Sala</b><span>Equipos en directo y pizarra 3D</span></a>
-    <a href="#apuntados"><b>Apuntados</b><span id="tAp">Quién está en la lista</span></a>
-    <a href="#apuntarse" class="y"><b>Apuntarme</b><span>ID de EA y posición</span></a>
-    <a href="#partidos"><b>Partidos</b><span>Cuadro y resultados</span></a>
-    <a href="#ranking"><b>Ranking</b><span>Nivel y divisiones</span></a>
-    <a href="#historial"><b>Historial</b><span>Ediciones y campeones</span></a>
-    <a href="#normas"><b>Normas</b><span>Cómo funciona el draft</span></a>
+    <a href="#sala" style="--img:url(t-sala.webp)"><b>Sala</b><span>Equipos en directo y pizarra 3D</span></a>
+    <a href="#apuntados" style="--img:url(t-apuntados.webp)"><b>Apuntados</b><span id="tAp">Quién está en la lista</span></a>
+    <a href="#apuntarse" style="--img:url(t-apuntarse.webp)" class="y"><b>Apuntarme</b><span>ID de EA y posición</span></a>
+    <a href="#partidos" style="--img:url(t-partidos.webp)"><b>Partidos</b><span>Cuadro y resultados</span></a>
+    <a href="#ranking" style="--img:url(t-ranking.webp)"><b>Ranking</b><span>Nivel y divisiones</span></a>
+    <a href="#historial" style="--img:url(t-historial.webp)"><b>Historial</b><span>Ediciones y campeones</span></a>
+    <a href="#normas" style="--img:url(t-normas.webp)"><b>Normas</b><span>Cómo funciona el draft</span></a>
   </div>
 </div></section>
 </div>
@@ -305,9 +311,9 @@ dialog ul{padding-left:20px}
   <div class="grp" id="groups"></div>
 </div></section>
 
-<section data-v id="apuntarse"><div class="w" style="max-width:720px">
-  <h2>Apuntarme al draft</h2>
-  <p class="lead">Tu ID de EA, tus posiciones y tu plataforma. Puedes cambiarlo o borrarte mientras la inscripción esté abierta.</p>
+<section data-v id="apuntarse">
+  <div class="cover"><img src="grada.webp" alt="Grada llena de cobayas aficionadas con bufandas rojas y amarillas, balones y un cerdito con una bengala" width="1672" height="941" loading="lazy" style="object-position:right 45%"><div class="w" style="max-width:720px"><h2>Apuntarme al draft</h2><p class="lead">Tu ID de EA, tus posiciones y tu plataforma. Puedes cambiarlo o borrarte mientras la inscripción esté abierta.</p></div></div>
+<div class="w" style="max-width:720px">
   <div class="box closed" id="signClosed" style="margin-top:18px" hidden><b>No hay ningún draft abierto</b><p class="lead" style="margin:0 auto 16px">Solo te puedes apuntar cuando el organizador abre un draft con día y hora. Pásate por aquí cuando lo avise.</p><a class="btn" href="#normas">Leer las normas</a></div>
   <div class="box" style="margin-top:18px" id="signBox">
     <form id="fSign" novalidate>
@@ -448,7 +454,7 @@ dialog ul{padding-left:20px}
 
 <footer><div class="w cols">
   <div>
-    <h3>DRAFT COBAYIL</h3>
+    <h3 class="flogo"><img src="escudo.webp" alt="" width="40" height="40" loading="lazy">DRAFT COBAYIL</h3>
     <p>Drafts de clubes pro.</p>
     <p id="fLinks"></p>
   </div>

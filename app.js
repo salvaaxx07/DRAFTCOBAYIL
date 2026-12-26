@@ -429,6 +429,10 @@ function startDemo(){
   progress('datos');render();ready=true;route();
 }
 
+// ================= aparición suave =================
+if(!RM&&'IntersectionObserver' in window){const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');rio.unobserve(x.target);setTimeout(()=>x.target.style.transitionDelay='',900)}}),{threshold:.15});
+  document.querySelectorAll('.tiles a').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i*60)+'ms';rio.observe(e)})}
+
 // ================= arranque =================
 const FBC=window.FB_CONFIG;const useFB=!window.claude?.use&&!!FBC?.apiKey;
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
