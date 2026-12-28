@@ -81,12 +81,14 @@ nav.bot{display:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hero{background:linear-gradient(100deg,#1a1214f2 0%,#1a1214c4 42%,#b5122b40 78%,#1a121499 100%),url(grada.webp) center/cover,#1a1214;color:var(--chalk);padding:44px 0 60px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:16px;border:2px solid #ffffff38;border-radius:6px;pointer-events:none}
-.cover{position:relative;margin:-60px 0 30px;min-height:clamp(240px,34vw,380px);display:flex;align-items:flex-end;color:var(--chalk);overflow:hidden;background:#1a1214}
+.cover{position:relative;margin:-60px 0 30px;min-height:clamp(300px,46vw,76vh);display:flex;align-items:flex-end;color:var(--chalk);overflow:hidden;background:#1a1214}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1a1214f5 0%,#1a1214a8 38%,#1a121420 75%)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1a1214f2 0%,#1a121499 20%,#1a121400 48%)}
+.cover img{animation:kb 16s ease-out both}@keyframes kb{from{transform:scale(1.07)}to{transform:none}}
+.cover h2{text-shadow:0 3px 14px #000c}.cover .lead{text-shadow:0 2px 8px #000c}
 .cover .w{position:relative;z-index:1;width:100%;padding-bottom:26px}
 .cover .lead{color:#e6dcdc}
-@media(max-width:600px){.cover::after{background:linear-gradient(0deg,#1a1214f7 0%,#1a1214d9 55%,#1a121499 100%)}}
+@media(max-width:600px){.cover{min-height:480px}.cover::after{background:linear-gradient(0deg,#1a1214f7 0%,#1a1214d1 34%,#1a121400 62%)}}
 #nf img{width:min(300px,72vw);height:auto;border-radius:20px;box-shadow:0 24px 60px #0008;border:4px solid var(--y)}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center;position:relative;z-index:1}
 @media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
@@ -366,7 +368,7 @@ dialog ul{padding-left:20px}
 </div>
 
 <section data-v id="sala">
-  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:center 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
+  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:24% 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
 <div class="w">
   <div class="live" id="live" aria-live="polite"></div>
   <div class="teams" id="teams"></div>
@@ -598,8 +600,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js"></script>
-<script src="app.js"></script>
+<script src="firebase-config.js?v=20261228"></script>
+<script src="app.js?v=20261228"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
