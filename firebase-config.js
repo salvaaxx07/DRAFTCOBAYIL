@@ -5,10 +5,10 @@
 // las reglas de firestore.rules (solo tú editas; los demás solo se apuntan).
 // Si lo dejas vacío, la web arranca en modo prueba con datos de ejemplo.
 window.FB_CONFIG = {
-  apiKey: "AIzaSyAlix9ECLA-e-QIMGfGriT78TQBW0IBhGk",
-  authDomain: "elcantadraft.firebaseapp.com",
-  projectId: "elcantadraft",
-  storageBucket: "elcantadraft.firebasestorage.app",
-  messagingSenderId: "669302399489",
-  appId: "1:669302399489:web:7c735e7cb70c98b5099600"
+  apiKey: "AIzaSyDHLdqGz4ryTr8AnmFBYyavwhGdjomUpkY",
+  authDomain: "draftcobayil.firebaseapp.com",
+  projectId: "draftcobayil",
+  storageBucket: "draftcobayil.firebasestorage.app",
+  messagingSenderId: "503362726464",
+  appId: "1:503362726464:web:1cabfef448995f1ea00da5"
 };

@@ -16,7 +16,7 @@ Los datos (apuntados, estado del draft, partidos, sanciones, historial y visitas
 
 ## Puesta en marcha (una sola vez)
 
-1. **Crea el proyecto.** En https://console.firebase.google.com pulsa "Crear un proyecto", ponle de nombre `elcantadraft` y desactiva Google Analytics. Es gratis (plan Spark).
+1. **Crea el proyecto.** En https://console.firebase.google.com pulsa "Crear un proyecto", ponle de nombre `draftcobayil` y desactiva Google Analytics. Es gratis (plan Spark).
 2. **Registra la web.** En la portada del proyecto pulsa el icono `</>` (Web), ponle un apodo y pulsa "Registrar app". Te enseña un bloque `const firebaseConfig = { ... }`. Copia esos valores dentro de `firebase-config.js`.
 3. **Activa los inicios de sesión.** Ve a Compilación > Authentication > Comenzar > Método de acceso y activa **Anónimo** y **Google**.
 4. **Crea la base de datos.** Ve a Compilación > Firestore Database > Crear base de datos, elige la ubicación `eur3 (Europe)` y "modo de producción". En la pestaña **Reglas**, borra lo que haya, pega el contenido de `firestore.rules` y pulsa "Publicar".
