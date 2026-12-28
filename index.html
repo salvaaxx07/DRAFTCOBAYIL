@@ -155,6 +155,34 @@ section.dark .lead{color:#b9c9bf}
 .lc b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:44px;line-height:1}
 .lbar{height:8px;border-radius:99px;background:#ffffff1f;margin-top:16px;overflow:hidden}.lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--y),#ff9f1c);border-radius:99px;transition:width .6s}
 .lp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:15px}.lp small{width:100%}.lp .shirt{width:38px;height:38px}.lp b{font-size:17px}.lp span{color:#e6dcdc}
+body.tv-on>header,body.tv-on>footer,body.tv-on nav.bot,body.tv-on #demo,body.tv-on #ck,body.tv-on #prog{display:none!important}
+body.tv-on{padding-bottom:0!important;background:#0e0a0b}
+section.tv{padding:0;min-height:100vh;background:radial-gradient(ellipse at top,#3a0d17 0%,#140c0e 55%,#0e0a0b 100%);color:var(--chalk)}
+.tvbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:#00000059;border-bottom:3px solid var(--y)}
+.tvlogo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:24px;white-space:nowrap}.tvlogo img{width:44px;height:44px}.tvlogo b{color:var(--y)}
+.tvturn{flex:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:200px}.tvturn>span:not(.onair){color:#cdbfc1;font-weight:600}
+.tvturn b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(22px,2.6vw,34px);text-transform:uppercase}.tvturn em{font-style:normal;color:var(--y)}
+.tvclock{text-align:center;background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;padding:4px 16px}.tvclock small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#cdbfc1;font-weight:700}.tvclock b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:34px;line-height:1}
+.tvbtns{display:flex;gap:8px}
+.tvgrid{--n:2;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:18px;padding:18px 20px 22px;align-items:start}
+.tvteam{display:grid;gap:8px;justify-items:center}
+.tvh{display:flex;align-items:center;gap:10px;width:min(100%,calc((100vh - 205px)*68/102));background:linear-gradient(100deg,var(--pitch2),var(--pitch));border-left:7px solid var(--tc);border-radius:12px;padding:8px 12px}
+.tvh b{flex:1;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(18px,2vw,28px);text-transform:uppercase;overflow-wrap:anywhere;line-height:1}.tvh small{font-weight:800;background:#00000038;border-radius:99px;padding:2px 9px;white-space:nowrap}.tvh .sw{display:none}
+.tvgrid[data-rows="2"] .tvh,.tvgrid[data-rows="2"] .tvpitch{width:min(100%,calc((100vh - 290px)/2*68/102))}
+.tvpitch{position:relative;container-type:inline-size;width:min(100%,calc((100vh - 205px)*68/102));aspect-ratio:68/102;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#1d7a45 0 10%,#176b3c 10% 20%);box-shadow:0 18px 40px #0009,inset 0 0 0 3px #ffffff14}
+.tvteam.now .tvpitch{box-shadow:0 0 0 4px var(--y),0 0 34px #ffd23f66,0 18px 40px #0009}
+.tvteam.now .tvh{box-shadow:0 0 0 3px var(--y)}
+.tvl{position:absolute;inset:0;width:100%;height:100%}
+.tvp{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px}
+.tvp .shirt{width:max(30px,15cqw);height:max(30px,15cqw);filter:drop-shadow(0 4px 6px #0008)}
+.tvp span{max-width:31cqw;background:#120c0ee6;border-radius:6px;padding:1px 6px;font-weight:700;font-size:max(10px,3.3cqw);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvp i{font-style:normal;background:var(--y);color:var(--yk);border-radius:4px;padding:0 4px;margin-right:4px;font-weight:900}
+.tvp.cap span{box-shadow:0 0 0 1.5px var(--y)}
+.tvp.new{animation:tvin 1.4s ease-out}
+@keyframes tvin{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}40%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+.tvnone{position:absolute;inset:auto 0 45%;text-align:center;color:#ffffffb3;font-weight:600}
+@media(max-width:700px){.tvgrid{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr));gap:10px;padding:10px}.tvh,.tvpitch,.tvgrid[data-rows="2"] .tvh,.tvgrid[data-rows="2"] .tvpitch{width:100%}.tvbtns{width:100%}.tvbtns .btn{flex:1}}
+@media(max-width:520px){.tvgrid{grid-template-columns:minmax(0,1fr)}}
 .p3d .stage{box-shadow:0 14px 34px #1a121433;border:3px solid #ffffff10}
 .team header h3{margin:0;font-size:22px;overflow-wrap:anywhere}
 .team .cap{padding:8px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -338,7 +366,7 @@ dialog ul{padding-left:20px}
 </div>
 
 <section data-v id="sala">
-  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:center 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><a class="btn" href="#pizarra">Ver la pizarra 3D</a></div></div></div>
+  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:center 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
 <div class="w">
   <div class="live" id="live" aria-live="polite"></div>
   <div class="teams" id="teams"></div>
@@ -351,6 +379,10 @@ dialog ul{padding-left:20px}
     <div class="box"><h3 id="xiTitle">Alineación</h3><p class="note">Lo mismo que la pizarra, en lista.</p><ol id="xiList" style="padding-left:20px;margin:0"></ol></div>
   </div>
 </div></section>
+<section data-v class="tv" id="directo" aria-label="Modo directo">
+  <div class="tvbar"><a class="tvlogo" href="#sala" aria-label="Volver a la sala"><img src="escudo.webp" alt="" width="44" height="44"><span>DRAFT <b>COBAYIL</b></span></a><div class="tvturn" id="tvTurn"></div><div class="tvclock" id="tvClockBox" hidden><small>Tiempo</small><b id="tvClock">–</b></div><div class="tvbtns"><button type="button" class="btn g sm" id="tvFull">Pantalla completa</button><a class="btn sm" href="#sala">Salir</a></div></div>
+  <div class="tvgrid" id="tvGrid"></div>
+</section>
 
 <section data-v class="alt" id="apuntados"><div class="w">
   <div class="sh"><div><h2 id="apTitle">Jugadores apuntados</h2><p class="lead">Se actualiza sola. Los elegidos salen tachados con su equipo.</p></div><a class="btn" href="#apuntarse">Apuntarme</a></div>

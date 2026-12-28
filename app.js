@@ -71,7 +71,7 @@ function computeRank(){
 }
 
 // ================= render =================
-function render(){renderHero();renderTeams();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d()}
+function render(){renderHero();renderTeams();renderTV();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d()}
 function renderHero(){
   const t=turn(),pill=$('stPill'),list=plist();let txt,on=false;
   if(S.phase==='draft'&&t){txt='Draft en directo';on=true}else if(S.phase!=='signup'){txt='Draft terminado · a jugar'}else if(S.open){txt='Inscripción abierta';on=true}else txt='Inscripción cerrada';
@@ -89,7 +89,7 @@ function renderHero(){
 function whenDate(){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(S.when||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null}
 function tick(){
   const t=turn(),c=$('bClock');
-  if(t&&S.turnAt){const left=Math.max(0,Math.ceil(S.secs-(Date.now()-S.turnAt)/1000));c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('hot',left<=10);const sc=$('sClock');if(sc){sc.textContent=c.textContent;sc.classList.toggle('hot',left<=10)}if(left===0&&admin&&$('autoPick').checked)autoPick()}else c.textContent='';
+  if(t&&S.turnAt){const left=Math.max(0,Math.ceil(S.secs-(Date.now()-S.turnAt)/1000));c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('hot',left<=10);for(const id of ['sClock','tvClock']){const sc=$(id);if(sc){sc.textContent=c.textContent;sc.classList.toggle('hot',left<=10)}}if(left===0&&admin&&$('autoPick').checked)autoPick()}else c.textContent='';
   const w=whenDate(),cd=$('cd');
   if(w&&S.phase==='signup'){const ms=w-Date.now(),day=w.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+', '+w.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     let rest='';if(ms>0){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);rest=` · faltan ${d?d+' d ':''}${h} h ${mi} min`}else rest=' · ¡ya toca!';
@@ -125,6 +125,31 @@ function renderLive(t){
   else{el.className='live done';
     el.innerHTML=`<div class="lv1"><span class="onair off">Draft terminado</span><span class="lr">${n} fichajes</span></div><div class="lv2"><div class="lt"><div><small>${esc(S.edName||'Edición')}</small><b>Plantillas cerradas 🏆</b><span>Ahora toca jugar: mira el cuadro.</span></div></div><a class="btn" href="#partidos">Ver partidos</a></div><div class="lbar"><i style="width:100%"></i></div>`}
 }
+// ================= modo directo: los once en el campo =================
+const TVROW={DC:14,MV:33,CARR:45,MCD:55,DFC:73,POR:89};
+function tvSpots(ro){
+  const by={};ro.forEach(x=>{const k=x.pos in TVROW?x.pos:'MV';(by[k]=by[k]||[]).push(x)});
+  const out=[];
+  for(const [k,arr] of Object.entries(by)){const n=arr.length;
+    arr.forEach((x,i)=>{let left;
+      if(k==='CARR'&&n<=2)left=n===1?13:(i?87:13);
+      else{const gap=n>1?Math.min(24,(k==='CARR'?76:66)/(n-1)):0;left=50+(i-(n-1)/2)*gap}
+      const stag=(k!=='POR'&&n>3)?(i%2?3.5:-3.5):0;
+      out.push({...x,left,top:TVROW[k]+stag})})}
+  return out}
+function renderTV(){
+  const g=$('tvGrid');if(!g||!$('directo').classList.contains('on'))return;
+  const t=turn(),n=S.caps.length,lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000;
+  g.style.setProperty('--n',n>4?4:n);g.dataset.rows=n>4?2:1;
+  $('tvTurn').innerHTML=S.phase==='draft'&&t?`<span class="onair">En directo</span><span>Ronda ${t.round+1}/${S.rounds.length}</span><b>Le toca a <em>${esc(club(t.cap))}</em></b>`:S.phase==='done'?'<span class="onair off">Draft terminado</span><b>Plantillas cerradas 🏆</b>':'<span class="onair off">Antes del draft</span><b>El draft aún no ha empezado</b>';
+  $('tvClockBox').hidden=!(S.phase==='draft'&&t);
+  g.innerHTML=S.caps.map((c,ci)=>{const ro=roster(ci),per=S.rounds.length+1;
+    const ps=tvSpots(ro).map(x=>`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
+    return `<div class="tvteam${t&&t.cap===ci&&S.phase==='draft'?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="tvh"><span class="sw"></span><b>${esc(club(ci))}</b><small>${ro.length}/${per}</small></div><div class="tvpitch"><svg class="tvl" viewBox="0 0 68 102" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffffffa6" stroke-width=".55"><rect x="2" y="2" width="64" height="98"/><line x1="2" y1="51" x2="66" y2="51"/><circle cx="34" cy="51" r="9.15"/><rect x="13.84" y="2" width="40.32" height="16.5"/><rect x="13.84" y="83.5" width="40.32" height="16.5"/><rect x="24.84" y="2" width="18.32" height="5.5"/><rect x="24.84" y="94.5" width="18.32" height="5.5"/></g><circle cx="34" cy="51" r=".8" fill="#ffffffa6"/></svg>${ps||'<p class="tvnone">Sin jugadores todavía</p>'}</div></div>`}).join('');
+}
+$('tvFull')?.addEventListener('click',()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>{})});
+document.addEventListener('fullscreenchange',()=>{const b=$('tvFull');if(b)b.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'});
+
 function renderPlayers(){
   const t=turn(),tk=takenMap(),list=plist(),q=low($('fq').value),free=$('fFree').checked;
   $('apTitle').textContent=`Jugadores apuntados (${list.length})`;
@@ -333,7 +358,7 @@ function openProf(ea){
 }
 
 // ================= ruta y 404 =================
-const ROUTES=['inicio','sala','apuntados','apuntarse','normas','partidos','ranking','historial','panel'];
+const ROUTES=['inicio','sala','directo','apuntados','apuntarse','normas','partidos','ranking','historial','panel'];
 let ready=false;
 function route(){
   let h=decodeURIComponent(location.hash.slice(1))||'inicio',anchor=null;
@@ -344,6 +369,7 @@ function route(){
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h&&!bad)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(anchor)requestAnimationFrame(()=>$(anchor).scrollIntoView());else scrollTo(0,0);
   if(h==='panel'&&!admin&&!bad)$('panel').classList.remove('on');
+  document.body.classList.toggle('tv-on',h==='directo'&&!bad);if(h==='directo')renderTV();
 }
 addEventListener('hashchange',route);route();
 
