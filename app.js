@@ -16,8 +16,8 @@ const PNAME=Object.fromEntries(POS);
 const PCOL={POR:'#e0731a',DFC:'#2f6fd8',CARR:'#0f8f86',MCD:'#7a3fc9',MV:'#1f7a3a',DC:'#c2185b'};
 const chip=(c,sec)=>c?`<span class="pos c ${esc(c)}${sec?' sec':''}">${esc(c)}${sec?' (2a)':''}</span>`:'';
 const TC=[['#ffd23f','#1a1214'],['#111111','#fff'],['#2f6fd8','#fff'],['#f6f8f2','#0b1f17'],['#8b46d6','#fff'],['#14a39a','#0b1f17'],['#f08a24','#0b1f17'],['#d9407f','#fff']];
-// Rangos: salen del nivel, salvo que un admin ponga uno a mano (S.tiers)
-const DIVS=[[1200,'Cobaya Master','r3'],[1100,'Cobaya Plus','r2'],[1001,'Cobaya','r1'],[-1e9,'Cobayita','r0']];
+// Rangos: salen del nivel, salvo que un admin ponga uno a mano (S.tiers). Cobaya Master es único y solo se da a mano
+const DIVS=[[Infinity,'Cobaya Master','r3'],[1100,'Cobaya Plus','r2'],[1001,'Cobaya','r1'],[-1e9,'Cobayita','r0']];
 const divOf=r=>DIVS.find(d=>r>=d[0]);
 const tierOf=ea=>DIVS[3-S.tiers?.['k'+low(ea)]]||divOf(rankOf(ea)?.r??1000);
 const FUR=[['#d98b3a','#fff'],['#2b2224','#fff'],['#f6efe7','#e0a15a'],['#8a5a3b','#f6efe7'],['#e9b26b','#fff'],['#5b4636','#f1d3a8']];
@@ -106,7 +106,7 @@ const MEDALS=[
   ['👑','Capitán campeón','Gana un draft llevando el brazalete',p=>p.capTit>0],
   ['🧪','Cobaya de laboratorio','Juega drafts en tres posiciones distintas',p=>Object.keys(p.posc||{}).length>=3],
   ['🎡','Vueltas a la rueda','Juega diez partidos',p=>p.pj>=10],
-  ['👑','Cobaya Master','Llega a 1200 de nivel',p=>p.hist.some(x=>x.r>=1200)]
+  ['🚀','Cobaya de élite','Llega a 1200 de nivel',p=>p.hist.some(x=>x.r>=1200)]
 ];
 const medalsOf=p=>MEDALS.filter(m=>m[3](p));
 
@@ -425,7 +425,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const x=e.target;if(x.id==='xiSel'){xiEd=x.value;renderRank();return}if(!admin)return;
-  if(x.dataset.tier!=null){const ts={...S.tiers},k='k'+low(x.dataset.tier);if(x.value==='')delete ts[k];else ts[k]=+x.value;const o=$('dProf').open&&x.closest('#dProf');saveState({tiers:ts});if(o)$('profBody').querySelector('[data-tier]').outerHTML=divSel(x.dataset.tier);return}
+  if(x.dataset.tier!=null){const ts={...S.tiers},k='k'+low(x.dataset.tier);if(x.value==='3')for(const o in ts)if(ts[o]===3)delete ts[o];if(x.value==='')delete ts[k];else ts[k]=+x.value;const o=$('dProf').open&&x.closest('#dProf');saveState({tiers:ts});if(o)$('profBody').querySelector('[data-tier]').outerHTML=divSel(x.dataset.tier);return}
   if(x.dataset.form!=null){selK=null;saveState({forms:{...S.forms,[x.dataset.form]:x.value}});return}
   if(x.dataset.ppos!=null){const i=+x.dataset.ppos;const picks=S.picks.map((p,k)=>k===i?{...p,pos:x.value}:p);saveState({picks})}
   else if(x.dataset.cpos!=null){const ci=+x.dataset.cpos,cp=[...(S.capPos||[])];cp[ci]=x.value;saveState({capPos:cp})}
