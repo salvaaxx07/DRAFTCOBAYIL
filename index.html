@@ -186,6 +186,7 @@ section.tv{padding:0;min-height:100vh;background:radial-gradient(ellipse at top,
 @media(max-width:700px){.tvgrid{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr));gap:10px;padding:10px}.tvh,.tvpitch,.tvgrid[data-rows="2"] .tvh,.tvgrid[data-rows="2"] .tvpitch{width:100%}.tvbtns{width:100%}.tvbtns .btn{flex:1}}
 @media(max-width:520px){.tvgrid{grid-template-columns:minmax(0,1fr)}}
 .pl.taken{flex-wrap:wrap;row-gap:2px}.pl.taken>.tag{flex:1 0 100%;padding-left:44px;white-space:normal}
+.slib{margin-top:36px}
 .dv.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .n small .dv{margin-right:4px}.pl.taken .n .lnk{text-decoration:inherit}
 .team .line{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px 0}.team .line span{font-size:12px;font-weight:600;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:1px 6px}.team .line .ok{background:var(--chip);color:var(--ink);border:1px solid transparent}
@@ -394,11 +395,15 @@ dialog ul{padding-left:20px}
 </div>
 
 <section data-v id="sala">
-  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:24% 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
+  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:24% 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#libres" style="color:var(--chalk)">Jugadores libres</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
 <div class="w">
   <div class="live" id="live" aria-live="polite"></div>
   <div class="twb" id="twBox" hidden><div class="row"><span class="onair">Twitch</span><button type="button" class="btn sm" id="twBtn">Ver el directo aquí</button><span class="note">Al pulsar se carga el reproductor de Twitch.</span></div><div class="twp" id="twP"></div></div>
   <div class="teams" id="teams"></div>
+  <div class="slib" id="libres">
+    <div class="sh"><div><h2 id="slT">Jugadores libres</h2><p class="lead" id="slP"></p></div><a class="btn" href="#draft">Ir a Draft</a></div>
+    <div class="grp" id="slG"></div>
+  </div>
   <div class="p3d" id="pizarra">
     <div>
       <h3>Pizarra 3D</h3>
@@ -648,8 +653,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js?v=20261231b"></script>
-<script src="app.js?v=20261231b"></script>
+<script src="firebase-config.js?v=20261231c"></script>
+<script src="app.js?v=20261231c"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

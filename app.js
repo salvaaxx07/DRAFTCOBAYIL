@@ -280,6 +280,12 @@ function renderPlayers(){
     const rows=all.filter(okq).map(p=>row(p,0)).join('')+sec.filter(okq).map(p=>row(p,1)).join('');
     return `<div class="gcol"><h3><span><span class="sw" style="display:inline-block;margin-right:8px;vertical-align:2px;background:${PCOL[g]}"></span>${GNAME[g]}</span> <small>${libres} libres de ${all.length}${sec.length?` · +${sec.length} de 2a`:''}</small></h3>${rows||'<p class="note">Nadie por aquí.</p>'}</div>`;
   }).join('');
+  // libres en la Sala: el elegido desaparece de aquí y pasa a su equipo
+  const lib=list.filter(p=>!(p.id in tk)&&capIdx(p.ea)<0);
+  $('slT').textContent=`Jugadores libres (${lib.length})`;
+  $('slP').textContent=!list.length?'Todavía no hay nadie apuntado.':t&&admin?`Pulsa “Elegir” para dárselo a ${club(t.cap)}.`:'Cuando un capitán elige a alguien, desaparece de aquí y pasa a su equipo.';
+  $('slG').innerHTML=list.length?CODES.map(g=>{const a=lib.filter(p=>p.pos1===g),b=lib.filter(p=>p.pos2===g&&p.pos1!==g);
+    return `<div class="gcol"><h3><span><span class="sw" style="display:inline-block;margin-right:8px;vertical-align:2px;background:${PCOL[g]}"></span>${GNAME[g]}</span> <small>${a.length}${b.length?` · +${b.length} de 2a`:''}</small></h3>${a.map(p=>row(p,0)).join('')+b.map(p=>row(p,1)).join('')||'<p class="note">No queda nadie.</p>'}</div>`}).join(''):'';
   // mi inscripción
   const mine=me&&P[me];$('bOut').hidden=!mine;$('bSign').textContent=mine?'Guardar cambios':'Apuntarme';$('bCard').hidden=!mine;
   if(mine&&!document.activeElement?.closest('#fSign')&&!$('fSign').dataset.touched){$('ea').value=mine.ea;$('p1').value=mine.pos1;$('p2').value=mine.pos2||'';$('plat').value=mine.plat||'PS5';$('age').checked=true}
@@ -499,7 +505,7 @@ const ROUTES=['inicio','draft','sala','directo','normas','partidos','ranking','h
 let ready=false;
 function route(){
   let h=decodeURIComponent(location.hash.slice(1))||'inicio',anchor=null;
-  if(h==='pizarra'){anchor='pizarra';h='sala'}
+  if(h==='pizarra'||h==='libres'){anchor=h;h='sala'}
   if(h==='apuntados'||h==='apuntarse'){if(h==='apuntados')anchor=h;h='draft'}
   const shown=h==='draft'?['apuntarse','apuntados']:h==='panel'&&!admin?['gate']:[h];
   const bad=!ROUTES.includes(h);
