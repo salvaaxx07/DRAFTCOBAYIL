@@ -35,7 +35,7 @@ progress('contenido');
 // ================= estado =================
 const DEF={open:false,phase:'signup',ed:'e1',edName:'Edición 1',when:'',twitch:'',discord:'',caps:[{name:'',club:'Equipo 1'},{name:'',club:'Equipo 2'}],rounds:Array(10).fill('LIBRE'),snake:true,secs:60,order:[],picks:[],turnAt:0};
 let S=structuredClone(DEF),P={},M={},E={},SA={},VIS={},db=null,user=null,me=null,admin=false,demo=false,live=false,prevPicks=null;
-let view3d=0,fPos='ALL',RANK=[],POSM={},CAPM={},NW=[],rkTab='nivel',rkPos='POR',xiEd='';
+let view3d=0,fPos='ALL',RANK=[],POSM={},CAPM={},rkTab='nivel',rkPos='POR',xiEd='';
 
 // ================= turno =================
 function turn(){const k=S.caps.length,n=S.picks.length,r=Math.floor(n/k);if(S.phase!=='draft'||r>=S.rounds.length)return null;let i=n%k;if(S.snake&&r%2)i=k-1-i;return{round:r,cap:S.order[i]??i,group:S.rounds[r]}}
@@ -135,25 +135,6 @@ function renderRkTabs(){
     el.innerHTML=`<p class="note">Se ganan solas jugando. Pulsa en un jugador del ranking para ver las suyas.</p><div class="meds">${MEDALS.map(m=>{const w=act.filter(m[3]);return `<div class="med${w.length?'':' off'}"><i aria-hidden="true">${m[0]}</i><b>${m[1]}</b><span>${m[2]}</span><small>${w.length?`${w.length} la ${w.length>1?'tienen':'tiene'}: ${w.slice(0,3).map(p=>esc(p.ea)).join(', ')}${w.length>3?'…':''}`:'Nadie la tiene todavía'}</small></div>`}).join('')}</div>`}
 }
 
-// ================= noticias =================
-function newsList(){
-  const L=NW.map(n=>({at:n.at||0,ic:'📣',t:n.t,x:n.x,own:n.id}));
-  Object.values(M).filter(m=>m.ga!=null).forEach(m=>{const aw=m.ga>m.gb||m.pen==='a',W=aw?m.ca:m.cb,Lo=aw?m.cb:m.ca,hi=Math.max(m.ga,m.gb),lo=Math.min(m.ga,m.gb),df=hi-lo;
-    L.push({at:m.at||0,ic:m.st==='Final'?'🏆':'⚽',t:m.st==='Final'?`${W} se lleva la final`:m.pen?`${W} pasa por penaltis`:df>=4?`${W} arrasa a ${Lo}`:df===1?`${W} sufre, pero gana`:`${W} deja fuera a ${Lo}`,x:`${m.st}: ${m.ca} ${m.ga}-${m.gb} ${m.cb}${m.pen?` (penaltis para ${W})`:''}.${m.mvp?` MVP: ${m.mvp}.`:''}`})});
-  RANK.forEach(p=>{let pr=1000;p.hist.forEach(h=>{const a=divOf(pr),b=divOf(h.r);if(b[0]>a[0]&&h.r>=1050)L.push({at:(h.t||0)+1,ic:'📈',t:`${p.ea} sube a ${b[1]}`,x:`Ya tiene ${h.r} de nivel.`});pr=h.r})});
-  L.sort((a,b)=>b.at-a.at);
-  const w=whenDate();
-  if(S.phase==='draft')L.unshift({at:0,ic:'🔴',t:'El draft está en marcha',x:`${S.edName}: los capitanes están eligiendo ahora mismo.`,go:['#sala','Ver la sala']});
-  else if(S.phase==='signup'&&S.open)L.unshift({at:0,ic:'✍️',t:`Inscripción abierta: ${S.edName}`,x:`${w?'Se juega el '+w.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. ':''}Van ${plist().length} apuntados.`,go:['#apuntarse','Apuntarme']});
-  return L.slice(0,30)
-}
-function renderNews(){
-  const L=newsList(),card=(n,i)=>`<article class="nw${i?'':' top'}"><i aria-hidden="true">${n.ic}</i><div><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p>${n.go?`<a class="btn sm" href="${n.go[0]}">${n.go[1]}</a>`:''}${n.at?`<time>${fmtT(n.at)}</time>`:'<time>Ahora</time>'}</div></article>`;
-  $('news').innerHTML=L.map(card).join('')||'<p class="lead">Todavía no hay noticias. La primera llegará con el primer draft.</p>';
-  $('homeNews').hidden=!L.length;$('newsTop').innerHTML=L.slice(0,3).map(card).join('');
-}
-async function saveNews(items){const prev=NW;NW=items;render();if(demo)return true;try{await db.doc('state/news').set({items});return true}catch{NW=prev;render();return false}}
-
 // ================= directo de Twitch dentro de la sala =================
 const twChan=()=>/^https:\/\/(?:www\.|m\.)?twitch\.tv\/(\w{3,25})\/?(?:\?.*)?$/i.exec(S.twitch||'')?.[1]||'';
 function renderTw(){const c=twChan(),b=$('twBox');b.hidden=!c;if(b.dataset.ch!==c){b.dataset.ch=c;$('twP').innerHTML='';$('twBtn').textContent='Ver el directo aquí'}}
@@ -186,7 +167,7 @@ async function dlCard(ea,btn){const o=btn.textContent;btn.disabled=true;btn.text
   setTimeout(()=>{btn.textContent=o;btn.disabled=false},2000)}
 
 // ================= render =================
-function render(){computeRank();renderNews();renderTw();renderHero();renderTeams();renderTV();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d();tick()}
+function render(){computeRank();renderTw();renderHero();renderTeams();renderTV();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d();tick()}
 function renderHero(){
   const t=turn(),pill=$('stPill'),list=plist();let txt,on=false;
   if(S.phase==='draft'&&t){txt='Draft en directo';on=true}else if(S.phase!=='signup'){txt='Draft terminado · a jugar'}else if(S.open){txt='Inscripción abierta';on=true}else txt='Inscripción cerrada';
@@ -341,7 +322,6 @@ function renderPanel(){
   if(!document.activeElement?.closest('#fSub')){const tk=takenMap(),fr=list.filter(p=>!(p.id in tk)&&capIdx(p.ea)<0);
     $('cbOut').innerHTML='<option value="">Sale…</option>'+S.picks.map((k,i)=>`<option value="${i}">${esc(P[k.pid]?.ea||'(borrado)')} · ${esc(club(k.cap))}</option>`).join('');
     $('cbIn').innerHTML='<option value="">Entra…</option>'+fr.map(p=>`<option value="${esc(p.id)}">${esc(p.ea)} · ${esc(p.pos1)}${p.pos2?'/'+esc(p.pos2):''}</option>`).join('')}
-  $('nwL').innerHTML=NW.map(n=>`<li><span>${esc(n.t)}</span><button class="btn x" data-delnw="${esc(n.id)}" aria-label="Borrar la noticia ${esc(n.t)}">Borrar</button></li>`).join('');
   const names=new Set([...list.map(p=>p.ea),...RANK.map(p=>p.ea)]);$('allEa').innerHTML=[...names].map(n=>`<option value="${esc(n)}">`).join('');
   $('tSan').innerHTML=Object.entries(SA).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([id,s])=>`<tr><td>${esc(s.ea)}</td><td>${s.kind==='ban'?'Baneo':s.kind==='noshow'?'Plantón':'Ajuste'}</td><td class="num">${s.kind==='ban'?'':s.pts}</td><td>${esc(s.why||'')}</td><td><button class="btn x" data-delsan="${esc(id)}" aria-label="Deshacer sanción de ${esc(s.ea)}">Deshacer</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">Sin sanciones.</td></tr>';
   renderStats();
@@ -392,7 +372,6 @@ document.addEventListener('click',async e=>{
   if(x=g('[data-rk]')){rkTab=x.dataset.rk;renderRank();return}
   if(x=g('[data-rkpos]')){rkPos=x.dataset.rkpos;renderRank();return}
   if(x=g('[data-card]')){dlCard(x.dataset.card,x);return}
-  if(x=g('[data-delnw]')){if(!await ask('¿Borrar la noticia?','Dejará de verse en la web.'))return;if(!await saveNews(NW.filter(n=>n.id!==x.dataset.delnw)))say('mNews','No se pudo borrar.',1);return}
   if(x=g('[data-pick]')){doPick(x.dataset.pick);return}
   if(x=g('[data-match]')){openMatch(x.dataset.match,+x.dataset.a,+x.dataset.b,x.dataset.st);return}
   if(x=g('[data-del]')){const id=x.dataset.del,p=P[id];if(S.picks.some(k=>k.pid===id))return say('mMan','Ya está elegido: deshaz el pick primero.',1);if(!await ask('¿Quitar jugador?',`${p?.ea||''} saldrá de la lista.`))return;try{await put('players',id,null)}catch{say('mMan','No se pudo quitar.',1)}return}
@@ -413,8 +392,6 @@ $('fSub').addEventListener('submit',async e=>{e.preventDefault();const i=$('cbOu
   const k=S.picks[+i],inn=P[pid];if(!k||!inn||S.picks.some(x=>x.pid===pid))return say('mSub','Ese jugador ya no está libre.',1);
   if(!await ask('¿Hacer el cambio?',`Entra ${inn.ea} por ${P[k.pid]?.ea||'el jugador borrado'} en ${club(k.cap)}. Los partidos ya jugados no cambian.`))return;
   document.activeElement?.blur();if(await saveState({picks:S.picks.map((x,j)=>j===+i?{...x,pid}:x)}))say('mSub','Cambio hecho.')});
-$('fNews').addEventListener('submit',async e=>{e.preventDefault();const t=$('nwT').value.trim().slice(0,80),x=$('nwX').value.trim().slice(0,400);if(t.length<3)return say('mNews','Escribe un titular.',1);
-  if(await saveNews([{id:uid('n-'),t,x,at:Date.now()},...NW].slice(0,40))){$('fNews').reset();say('mNews','Noticia puesta.')}else say('mNews','No se pudo guardar.',1)});
 $('bRand').onclick=()=>{const n=+$('nCaps').value,l=plist().map(p=>p.ea);if(l.length<n)return say('mCfg',`Hacen falta al menos ${n} apuntados.`,1);
   for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
   drawCaps(Array.from({length:n},(_,i)=>({name:l[i],club:$('cC'+i)?.value||''})));try{saveState(readCfg()).then(k=>k&&say('mCfg','Capitanes sorteados: '+l.slice(0,n).join(', ')))}catch{}};
@@ -509,7 +486,7 @@ function openProf(ea){
 }
 
 // ================= ruta y 404 =================
-const ROUTES=['inicio','draft','sala','directo','normas','partidos','ranking','historial','noticias','panel'];
+const ROUTES=['inicio','draft','sala','directo','normas','partidos','ranking','historial','panel'];
 let ready=false;
 function route(){
   let h=decodeURIComponent(location.hash.slice(1))||'inicio',anchor=null;
@@ -612,7 +589,7 @@ function trackVisit(){
   if(!me||demo)return;
   vChain=vChain.then(async()=>{const sn=await db.doc('visits/'+me).get();const d=sn.exists?sn.data():{};VIS={days:{...(d.days||{})},sec:{...(d.sec||{})}};const t=today();VIS.days[t]=(VIS.days[t]||0)+1;const keys=Object.keys(VIS.days).sort();keys.slice(0,Math.max(0,keys.length-60)).forEach(k=>delete VIS.days[k]);await db.doc('visits/'+me).set(VIS)}).catch(()=>{});
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&!secSeen.has(x.target.id)){secSeen.add(x.target.id);VIS.sec=VIS.sec||{};VIS.sec[x.target.id]=(VIS.sec[x.target.id]||0)+1;clearTimeout(vTimer);vTimer=setTimeout(()=>{vChain=vChain.then(()=>db.doc('visits/'+me).set(VIS)).catch(()=>{})},3000)}}),{threshold:.35});
-  ['inicio','sala','apuntados','apuntarse','normas','partidos','ranking','historial','noticias'].forEach(i=>io.observe($(i)));
+  ['inicio','sala','apuntados','apuntarse','normas','partidos','ranking','historial'].forEach(i=>io.observe($(i)));
 }
 
 // ================= modo prueba =================
@@ -625,7 +602,6 @@ function startDemo(){
   M['old-2']={ed:'e0b',st:'Final',ca:'Los Del Lag',cb:'Deportivo Drift',ga:1,gb:1,pen:'b',mvp:'Pivote4',ra:['Cabezazo','Pulpo1','Carrilero_9','ElCalvo10'],rb:['Pivote4','ManosDeTrapo','MuroDeBerlin','ExtremoTurbo'],at:t0+7*864e5};
   const dp=ea=>({ea,pos:s.find(x=>x[0]===ea)?.[1]||'DC'}),de=(name,m,champ)=>({name,at:m.at,champ,teams:[{club:m.ca,cap:m.ra[0],roster:m.ra.map(dp)},{club:m.cb,cap:m.rb[0],roster:m.rb.map(dp)}]});
   E['e0']=de('Edición 0',M['old-1'],0);E['e0b']=de('Edición 0 bis',M['old-2'],1);
-  NW=[{id:'n1',t:'Estrenamos noticias',x:'Aquí saldrán los resultados y los avisos del organizador.',at:Date.now()-36e5}];
   VALL={a:{days:{[today()]:3},sec:{inicio:3,sala:2,ranking:1}},b:{days:{[today()]:1},sec:{inicio:1,normas:1}}};
   const w=new Date(Date.now()+3*864e5);w.setHours(22,0,0,0);
   S={...S,open:true,edName:'Edición 1',when:`${w.getFullYear()}-${String(w.getMonth()+1).padStart(2,'0')}-${String(w.getDate()).padStart(2,'0')}T22:00`,caps:[{name:'CapitanAzul',club:'Atlético Sofá'},{name:'CapitanRojo',club:'Real Mando'},{name:'ElGafas',club:'Los Del Lag'},{name:'Rulo',club:'Deportivo Drift'}],rounds:Array(6).fill('LIBRE'),secs:45};
@@ -679,7 +655,6 @@ const fb=useFB?null:setTimeout(startDemo,10000);
     const need=new Set(['state','players']);const got=s=>{need.delete(s);if(!need.size&&!live){live=true;clearTimeout(fb);progress('datos');trackVisit()}};
     const sub=(col,setter)=>db.collection(col).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());setter(o);got(col);render()},e=>{console.warn(col,e);got(col)});
     db.doc('state/main').onSnapshot(sn=>{if(sn.exists)S={...DEF,...sn.data()};const n=S.picks.length;if(prevPicks!=null&&n>prevPicks&&live)announce();prevPicks=n;got('state');render()},e=>{console.warn(e);got('state')});
-    db.doc('state/news').onSnapshot(sn=>{NW=(sn.exists&&sn.data().items)||[];render()},e=>console.warn('news',e));
     sub('players',o=>P=o);sub('matches',o=>M=o);sub('eds',o=>E=o);sub('sanc',o=>SA=o);
     if(admin)sub('visits',o=>{VALL=o});
   }catch(e){console.warn(e);clearTimeout(fb);if(useFB)dbDown('No se pudo conectar con la base de datos. Revisa tu conexión y recarga la página.');else startDemo()}
