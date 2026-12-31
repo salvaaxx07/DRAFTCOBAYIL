@@ -177,7 +177,7 @@ function renderHero(){
   else{$('bLab').textContent=S.edName||'Estado del draft';$('bTurn').textContent='El draft aún no ha empezado';$('bSub').textContent=S.open?'Apúntate antes de que se cierre':'La inscripción se abre antes del draft'}
   const dn=t?t.round:(S.phase==='signup'?-1:S.rounds.length);
   $('bRounds').innerHTML=S.rounds.map((g,i)=>`<span class="${i<dn?'done':i===dn&&t?'cur':''}">R${i+1}</span>`).join('');
-  $('bStats').innerHTML=CODES.map(g=>`<div><b>${list.filter(p=>p.pos1===g).length}</b><small>${GNAME[g]}</small></div>`).join('');if($('tAp'))$('tAp').textContent=`${list.length} apuntados ahora mismo`;
+  $('bStats').innerHTML=CODES.map(g=>`<div><b>${list.filter(p=>p.pos1===g).length}</b><small>${GNAME[g]}</small></div>`).join('');
   const L=[];if(S.twitch)L.push(`<a href="${esc(S.twitch)}" target="_blank" rel="noopener noreferrer">Ver el directo ↗</a>`);if(S.discord)L.push(`<a href="${esc(S.discord)}" target="_blank" rel="noopener noreferrer">Grupo del club ↗</a>`);
   $('hLinks').innerHTML=L.join(' · ');$('fLinks').innerHTML=L.join(' · ');
   tick();
@@ -438,7 +438,7 @@ $('bStart').onclick=async()=>{
   const need=c.caps.length*c.rounds.length,have=Object.values(P).filter(p=>!c.caps.some(k=>low(k.name)===low(p.ea))).length;
   if(!await ask('¿Sortear y empezar?',`Se cierra la inscripción y se sortea el orden. Hacen falta ${need} jugadores y hay ${have}.`))return;
   const order=[...c.caps.keys()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  saveState({...c,capPos:[],open:false,phase:'draft',order,picks:[],pausedAt:0,turnAt:Date.now()});location.hash='inicio';
+  saveState({...c,capPos:[],open:false,phase:'draft',order,picks:[],pausedAt:0,turnAt:Date.now()});location.hash='sala';
 };
 $('bClockReset').onclick=()=>saveState({turnAt:Date.now(),pausedAt:0});
 $('bPause').onclick=()=>saveState(S.pausedAt?{turnAt:S.turnAt+Date.now()-S.pausedAt,pausedAt:0}:{pausedAt:Date.now()});
@@ -486,22 +486,22 @@ function openProf(ea){
 }
 
 // ================= ruta y 404 =================
-const ROUTES=['inicio','draft','sala','directo','normas','partidos','ranking','historial','panel'];
+const ROUTES=['draft','sala','directo','normas','partidos','ranking','historial','panel'];
 let ready=false;
 function route(){
-  let h=decodeURIComponent(location.hash.slice(1))||'inicio',anchor=null;
+  let h=decodeURIComponent(location.hash.slice(1))||'draft',anchor=null;
   if(h==='pizarra'||h==='libres'){anchor=h;h='sala'}
-  if(h==='apuntados'||h==='apuntarse'){if(h==='apuntados')anchor=h;h='draft'}
-  const shown=h==='draft'?['apuntarse','apuntados']:h==='panel'&&!admin?['gate']:[h];
+  if(h==='inicio')h='draft';
+  if(h==='apuntados'||h==='apuntarse'){anchor=h;h='draft'}
+  const shown=h==='draft'?['inicio','apuntarse','apuntados']:h==='panel'&&!admin?['gate']:[h];
   const bad=!ROUTES.includes(h);
   $('nf').hidden=!bad;$('main').hidden=bad;
   document.querySelectorAll('main>[data-v]').forEach(v=>v.classList.toggle('on',!bad&&shown.includes(v.id)));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h&&!bad)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(anchor)requestAnimationFrame(()=>$(anchor).scrollIntoView());else scrollTo(0,0);
+  if(anchor)requestAnimationFrame(()=>$(anchor).scrollIntoView());else scrollTo({top:0,behavior:'instant'});
   document.body.classList.toggle('tv-on',h==='directo'&&!bad);if(h==='directo')renderTV();
 }
 addEventListener('hashchange',route);route();
-$('bToList').onclick=()=>$('apuntados').scrollIntoView();
 
 // ================= cookies =================
 if(!store.get('cd-ok'))$('ck').hidden=false;
@@ -607,10 +607,6 @@ function startDemo(){
   S={...S,open:true,edName:'Edición 1',when:`${w.getFullYear()}-${String(w.getMonth()+1).padStart(2,'0')}-${String(w.getDate()).padStart(2,'0')}T22:00`,caps:[{name:'CapitanAzul',club:'Atlético Sofá'},{name:'CapitanRojo',club:'Real Mando'},{name:'ElGafas',club:'Los Del Lag'},{name:'Rulo',club:'Deportivo Drift'}],rounds:Array(6).fill('LIBRE'),secs:45};
   progress('datos');render();ready=true;route();
 }
-
-// ================= aparición suave =================
-if(!RM&&'IntersectionObserver' in window){const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');rio.unobserve(x.target);setTimeout(()=>x.target.style.transitionDelay='',900)}}),{threshold:.15});
-  document.querySelectorAll('.tiles a').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i*60)+'ms';rio.observe(e)})}
 
 // ================= arranque =================
 const FBC=window.FB_CONFIG;const useFB=!window.claude?.use&&!!FBC?.apiKey;
