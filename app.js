@@ -186,7 +186,7 @@ async function dlCard(ea,btn){const o=btn.textContent;btn.disabled=true;btn.text
   setTimeout(()=>{btn.textContent=o;btn.disabled=false},2000)}
 
 // ================= render =================
-function render(){computeRank();renderNews();renderTw();renderHero();renderTeams();renderTV();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d()}
+function render(){computeRank();renderNews();renderTw();renderHero();renderTeams();renderTV();renderPlayers();renderBracket();renderRank();renderEds();if(admin)renderPanel();draw3d();tick()}
 function renderHero(){
   const t=turn(),pill=$('stPill'),list=plist();let txt,on=false;
   if(S.phase==='draft'&&t){txt='Draft en directo';on=true}else if(S.phase!=='signup'){txt='Draft terminado · a jugar'}else if(S.open){txt='Inscripción abierta';on=true}else txt='Inscripción cerrada';
@@ -211,15 +211,21 @@ function tick(){
     cd.hidden=false;cd.textContent='Próximo draft: '+day+rest}else cd.hidden=true;
 }
 setInterval(tick,500);
+// Dibujo orientativo de la plantilla: con 11 sale 3 defensas, 2 carrileros, pivote, 2 mediocentros y 2 delanteros
+const SLOTS=['POR','DFC','MV','DC','CARR','CARR','DFC','MCD','MV','DC','DFC','MCD','DFC','MV','DC','MCD'];
+const openTL=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.tl;if(k!=null&&e.target.isConnected)e.target.open?openTL.add(+k):openTL.delete(+k)},true);
 function renderTeams(){
   const t=turn(),per=S.rounds.length;
   $('teams').innerHTML=S.caps.map((c,ci)=>{
-    const ro=roster(ci),mine=ro.filter(x=>!x.cap);
-    const lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000;
-    const li=x=>`<li class="${x.cap?'capr':''}${fresh&&x.i===lastI?' new':''}">${admin?'':`<span class="ps">${esc(x.pos)}</span>`}${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${esc(x.ea)}${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
-    const empty=Array.from({length:Math.max(0,per-mine.length)},(_,i)=>`<li class="empty"><span class="ps">R${mine.length+i+1}</span><span>Por elegir</span></li>`).join('');
-    const ord=S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:'';
-    return `<div class="team${t&&t.cap===ci?' now':''}" style="--tc:${TC[ci%8][0]}"><header><span class="sw"></span><h3>${esc(club(ci))}</h3><span class="cnt">${mine.length}/${per}</span></header><div class="cap">Capitán: <b>${esc(c.name||'por decidir')}</b>${ord}${t&&t.cap===ci?' <span class="elig">Eligiendo</span>':''}</div><div class="line" aria-label="Jugadores por posición">${CODES.map(k=>{const n=ro.filter(x=>x.pos===k).length;return `<span class="${n?'ok':''}">${k} <b>${n}</b></span>`}).join('')}</div><ol>${ro.map(li).join('')}${empty}</ol></div>`;
+    const ro=roster(ci),N=per+1,form=SLOTS.slice(0,N),need=k=>form.filter(x=>x===k).length,has=k=>ro.filter(x=>x.pos===k).length;
+    const lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000,now=t&&t.cap===ci;
+    // huecos que faltan según el dibujo, sin pasarse del tamaño de la plantilla
+    const left={};CODES.forEach(k=>left[k]=Math.max(0,need(k)-has(k)));
+    const slots=form.filter(k=>left[k]-->0).slice(0,Math.max(0,N-ro.length)).map(pos=>({pos,slot:1}));
+    const pitch=tvSpots([...ro,...slots]).map(x=>x.slot?`<div class="slot" style="left:${x.left}%;top:${x.top}%" aria-hidden="true">${x.pos}</div>`:`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
+    const li=x=>`<li>${admin?'':`<span class="ps">${esc(x.pos)}</span>`}<span><button type="button" class="lnk" data-prof="${esc(x.ea)}">${esc(x.ea)}</button>${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
+    return `<div class="pt1${now?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="ph"><h3>${esc(club(ci))}</h3>${now?'<span class="elig">Eligiendo</span>':''}<span class="cp">${ro.length} de ${N}</span></div><div class="line" aria-label="Jugadores por posición">${CODES.filter(k=>need(k)||has(k)).map(k=>`<span class="${has(k)>=need(k)?'ok':''}">${k} ${has(k)}${need(k)?'/'+need(k):''}</span>`).join('')}</div><div class="cp">${c.name?`Capitán: <b>${esc(c.name)}</b>${S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:''}`:'Sin capitán todavía'}</div><div class="tvpitch">${PLINES}${pitch}</div>${ro.length?`<details data-tl="${ci}"${openTL.has(ci)?' open':''}><summary>${admin?'Lista y cambiar posiciones':'Ver la lista'}</summary><ol>${ro.map(li).join('')}</ol></details>`:''}</div>`;
   }).join('');
   renderLive(t);
   if(view3d>=S.caps.length)view3d=0;
@@ -284,8 +290,10 @@ function renderPlayers(){
   const lib=list.filter(p=>!(p.id in tk)&&capIdx(p.ea)<0);
   $('slT').textContent=`Jugadores libres (${lib.length})`;
   $('slP').textContent=!list.length?'Todavía no hay nadie apuntado.':t&&admin?`Pulsa “Elegir” para dárselo a ${club(t.cap)}.`:'Cuando un capitán elige a alguien, desaparece de aquí y pasa a su equipo.';
-  $('slG').innerHTML=list.length?CODES.map(g=>{const a=lib.filter(p=>p.pos1===g),b=lib.filter(p=>p.pos2===g&&p.pos1!==g);
-    return `<div class="gcol"><h3><span><span class="sw" style="display:inline-block;margin-right:8px;vertical-align:2px;background:${PCOL[g]}"></span>${GNAME[g]}</span> <small>${a.length}${b.length?` · +${b.length} de 2a`:''}</small></h3>${a.map(p=>row(p,0)).join('')+b.map(p=>row(p,1)).join('')||'<p class="note">No queda nadie.</p>'}</div>`}).join(''):'';
+  $('slN').textContent=list.length?`${lib.length} libres · ${list.filter(p=>capIdx(p.ea)>=0).length} capitanes · ${S.picks.length} ya elegidos`:'';
+  const fr=(p,sec)=>`<li><button type="button" class="lnk" data-prof="${esc(p.ea)}">${esc(p.ea)}</button>${divTag(p.ea)}${sec?'<span class="s2" title="Segunda posición">2a</span>':''}${admin&&t?`<button class="btn" data-pick="${esc(p.id)}" aria-label="Elegir a ${esc(p.ea)}">Elegir</button>`:''}</li>`;
+  $('slG').innerHTML=CODES.map(g=>{const a=lib.filter(p=>p.pos1===g),b=lib.filter(p=>p.pos2===g&&p.pos1!==g);
+    return `<div class="fcol" style="--c:${PCOL[g]}"><h3>${GNAME[g]} <b>${a.length+b.length}</b></h3>${a.length+b.length?`<ul>${a.map(p=>fr(p,0)).join('')}${b.map(p=>fr(p,1)).join('')}</ul>`:`<p>${list.length?'No queda nadie':'Nadie todavía'}</p>`}</div>`}).join('');
   // mi inscripción
   const mine=me&&P[me];$('bOut').hidden=!mine;$('bSign').textContent=mine?'Guardar cambios':'Apuntarme';$('bCard').hidden=!mine;
   if(mine&&!document.activeElement?.closest('#fSign')&&!$('fSign').dataset.touched){$('ea').value=mine.ea;$('p1').value=mine.pos1;$('p2').value=mine.pos2||'';$('plat').value=mine.plat||'PS5';$('age').checked=true}

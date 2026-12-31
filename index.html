@@ -186,6 +186,34 @@ section.tv{padding:0;min-height:100vh;background:radial-gradient(ellipse at top,
 @media(max-width:700px){.tvgrid{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr));gap:10px;padding:10px}.tvh,.tvpitch,.tvgrid[data-rows="2"] .tvh,.tvgrid[data-rows="2"] .tvpitch{width:100%}.tvbtns{width:100%}.tvbtns .btn{flex:1}}
 @media(max-width:520px){.tvgrid{grid-template-columns:minmax(0,1fr)}}
 .pl.taken{flex-wrap:wrap;row-gap:2px}.pl.taken>.tag{flex:1 0 100%;padding-left:44px;white-space:normal}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#sala{color-scheme:dark;color:var(--ink);background:radial-gradient(ellipse at top,#3a0d17 0%,#170e10 42%,#130d0f 100%);padding-top:26px}
+#sala .live{min-height:clamp(230px,24vw,310px);display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:14px;border:2px solid #ffffff1f}
+#sala .live.on{border-color:var(--y)}
+#sala .live::before{background:url(sala.webp) 50% 22%/cover;opacity:1}
+#sala .live::after{background:linear-gradient(0deg,#1a1214f5 0%,#1a1214b8 45%,#1a121426 100%)}
+#sala .lt b{font-size:clamp(32px,5.4vw,64px)}#sala .lc{background:#140c0ed9}#sala .lc b{font-size:clamp(44px,6vw,72px);color:var(--y)}#sala .lc b.hot{color:#ff8a7a}
+.sbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.sbtns .btn{padding:0 8px;text-align:center}
+.pteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pt1{background:var(--card);border:1px solid var(--line);border-left:7px solid var(--tc);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.pt1.now{border-color:var(--y);box-shadow:0 0 0 3px var(--y),0 0 34px #ffd23f40}
+.pt1 h3{margin:0;font-size:clamp(24px,2.6vw,32px);overflow-wrap:anywhere;flex:1}.pt1 .ph{display:flex;gap:10px;align-items:center}
+.pt1 .cp{color:var(--mute);font-size:15px}.pt1 .cp b{color:var(--ink)}
+.pt1 .line{display:flex;flex-wrap:wrap;gap:5px}.pt1 .line span{font-size:13px;font-weight:600;color:#ffb3a8;background:#ff8a7a1f;border-radius:6px;padding:1px 7px}.pt1 .line .ok{color:#9be7b4;background:#35c46b24}
+.pt1 .tvpitch{width:100%;aspect-ratio:1/.98;color:var(--chalk);box-shadow:inset 0 0 0 3px #ffffff14}
+.pt1 .tvp .shirt{width:11.5cqw;height:11.5cqw}.pt1 .tvp span{font-size:max(10px,2.7cqw);max-width:27cqw;padding:1px 4px}
+.slot{position:absolute;transform:translate(-50%,-50%);width:12.5cqw;height:12.5cqw;border:2px dashed #ffffff80;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:max(9px,2.5cqw);color:#ffffffd9;background:#0000002b}
+.pt1 details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--mute)}.pt1 details summary::before{content:"▸";margin-right:8px}.pt1 details[open] summary::before{content:"▾"}
+.pt1 details ol{list-style:none;margin:0;padding:0}.pt1 details li{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}.pt1 details li>span:not(.ps){flex:1;overflow-wrap:anywhere}.pt1 details .ps{font-weight:700;font-size:13px;min-width:44px;color:var(--y)}.pt1 details select{width:84px;min-height:38px;padding:2px 6px;flex:none}
+.fcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
+.fcol{--c:#888;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-top:4px solid var(--c);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 13%,#171012)}
+.fcol h3{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;font-size:19px;background:color-mix(in srgb,var(--c) 26%,transparent)}.fcol h3 b{font-size:28px}
+.fcol ul{list-style:none;margin:0;padding:2px 12px 8px}.fcol li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:8px 0;border-top:1px solid #ffffff14}.fcol li:first-child{border-top:0}
+.fcol .lnk{flex:1 1 100%;overflow-wrap:anywhere;font-size:15px;min-height:26px;text-decoration:none}.fcol .lnk:hover{text-decoration:underline}
+.fcol .s2{font-size:12px;font-weight:700;border:1px dashed #ffffff73;border-radius:6px;padding:1px 6px}.fcol .btn{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px}
+.fcol p{margin:0;padding:14px 12px;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:1100px){.fcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pteams{grid-template-columns:minmax(0,1fr)}.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}.sbtns .btn{font-size:14px}.pt1{padding:12px}}
 .slib{margin-top:36px}
 .dv.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .n small .dv{margin-right:4px}.pl.taken .n .lnk{text-decoration:inherit}
@@ -395,14 +423,16 @@ dialog ul{padding-left:20px}
 </div>
 
 <section data-v id="sala">
-  <div class="cover"><img src="sala.webp" alt="Plató del draft: una cobaya con chaqueta roja canta un fichaje al micrófono amarillo y otra cobaya con gafas y cascos toma notas, con almendras y una pizarra táctica en la mesa" width="1400" height="788" style="object-position:24% 30%"><div class="w"><div class="sh" style="margin:0"><div><h2>Sala del draft</h2><p class="lead" id="salaLead">Cada columna es un equipo. El borde amarillo marca quién está eligiendo.</p></div><span class="row" style="gap:8px"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#libres" style="color:var(--chalk)">Jugadores libres</a><a class="btn g" href="#pizarra" style="color:var(--chalk)">Pizarra 3D</a></span></div></div></div>
 <div class="w">
+  <h2 class="vh">Sala del draft</h2>
   <div class="live" id="live" aria-live="polite"></div>
+  <div class="sbtns"><a class="btn" href="#directo">Modo directo</a><a class="btn g" href="#libres">Jugadores libres</a><a class="btn g" href="#pizarra">Pizarra 3D</a></div>
   <div class="twb" id="twBox" hidden><div class="row"><span class="onair">Twitch</span><button type="button" class="btn sm" id="twBtn">Ver el directo aquí</button><span class="note">Al pulsar se carga el reproductor de Twitch.</span></div><div class="twp" id="twP"></div></div>
-  <div class="teams" id="teams"></div>
+  <div class="pteams" id="teams"></div>
   <div class="slib" id="libres">
-    <div class="sh"><div><h2 id="slT">Jugadores libres</h2><p class="lead" id="slP"></p></div><a class="btn" href="#draft">Ir a Draft</a></div>
-    <div class="grp" id="slG"></div>
+    <div class="sh"><div><h2 id="slT">Jugadores libres</h2><p class="lead" id="slP"></p></div></div>
+    <div class="fcols" id="slG"></div>
+    <p class="note" id="slN"></p>
   </div>
   <div class="p3d" id="pizarra">
     <div>
@@ -653,8 +683,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js?v=20261231c"></script>
-<script src="app.js?v=20261231c"></script>
+<script src="firebase-config.js?v=20261231d"></script>
+<script src="app.js?v=20261231d"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
