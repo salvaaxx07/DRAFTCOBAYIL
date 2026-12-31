@@ -194,6 +194,10 @@ section.tv{padding:0;min-height:100vh;background:radial-gradient(ellipse at top,
 .slot{position:absolute;transform:translate(-50%,-50%);width:12.5cqw;height:12.5cqw;border:2px dashed #ffffff80;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:max(9px,2.5cqw);color:#ffffffd9;background:#0000002b}
 .pt1 details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--mute)}.pt1 details summary::before{content:"▸";margin-right:8px}.pt1 details[open] summary::before{content:"▾"}
 .pt1 details ol{list-style:none;margin:0;padding:0}.pt1 details li{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}.pt1 details li>span:not(.ps){flex:1;overflow-wrap:anywhere}.pt1 details .ps{font-weight:700;font-size:13px;min-width:44px;color:var(--y)}.pt1 details select{width:84px;min-height:38px;padding:2px 6px;flex:none}
+.frm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:15px}.frm b{color:var(--y)}.frm select{width:auto;min-height:40px;padding:4px 10px}.frm .note{flex:1 1 150px}
+.tvpitch.ed .tvp{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.tvpitch.ed .slot{cursor:pointer}
+.tvp.drag{z-index:5;cursor:grabbing!important;opacity:.92}.tvp.drag .shirt{scale:1.2}
+.tgt.slot{border:3px solid var(--y);background:#ffd23f55;color:#fff}.tvp.tgt .shirt,.tvp.sel .shirt{border-radius:50%;box-shadow:0 0 0 4px var(--y)}
 .fcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
 .fcol{--c:#888;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-top:4px solid var(--c);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 13%,#171012)}
 .fcol h3{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;font-size:19px;background:color-mix(in srgb,var(--c) 26%,transparent)}.fcol h3 b{font-size:28px}
@@ -643,8 +647,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js?v=20261231f"></script>
-<script src="app.js?v=20261231f"></script>
+<script src="firebase-config.js?v=20261231g"></script>
+<script src="app.js?v=20261231g"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

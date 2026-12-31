@@ -192,21 +192,61 @@ function tick(){
     cd.hidden=false;cd.textContent='Próximo draft: '+day+rest}else cd.hidden=true;
 }
 setInterval(tick,500);
-// Dibujo orientativo de la plantilla: con 11 sale 3 defensas, 2 carrileros, pivote, 2 mediocentros y 2 delanteros
-const SLOTS=['POR','DFC','MV','DC','CARR','CARR','DFC','MCD','MV','DC','DFC','MCD','DFC','MV','DC','MCD'];
+// Dibujos: el orden es la prioridad de los huecos cuando la plantilla tiene menos de 11
+const FORMS={
+  '3-5-2':'POR DFC MV DC CARR CARR DFC MCD MV DC DFC',
+  '3-4-3':'POR DFC MV DC CARR CARR DFC MCD DC DFC DC',
+  '4-3-3':'POR DFC MV DC DFC MCD DC DFC MV DFC DC',
+  '4-4-2':'POR DFC MV DC DFC CARR CARR DFC MV DC DFC',
+  '4-2-3-1':'POR DFC MCD DC DFC MV CARR CARR DFC MCD DFC',
+  '4-5-1':'POR DFC MV DC DFC CARR CARR MCD DFC MV DFC',
+  '5-3-2':'POR DFC MV DC DFC DFC MCD DC DFC MV DFC'};
+const formOf=ci=>FORMS[S.forms?.[ci]]?S.forms[ci]:'3-5-2';
+const slotsOf=ci=>[...FORMS[formOf(ci)].split(' '),'MCD','DFC','MV','DC','MCD'].slice(0,S.rounds.length+1);
+// Reparte la plantilla en los huecos del dibujo: primero lo que haya colocado el admin, luego por orden
+function placed(ci){
+  const ro=roster(ci),sl=slotsOf(ci),lu=S.lu?.[ci]||{},out=[],used=new Set();
+  for(const c of CODES){
+    const n=sl.filter(x=>x===c).length,mine=ro.filter(x=>x.pos===c),row=Array(Math.max(n,mine.length)).fill(null);
+    row.forEach((_,k)=>{const x=mine.find(p=>low(p.ea)===low(lu[c+k])&&!used.has(p));if(x){row[k]=x;used.add(x)}});
+    mine.forEach(x=>{if(!used.has(x)){row[row.indexOf(null)]=x;used.add(x)}});
+    row.forEach((x,k)=>out.push(x?{...x,k:c+k}:{pos:c,slot:1,k:c+k}));
+  }
+  return tvSpots(out)}
+// Mueve a un jugador a otro sitio del campo; si está ocupado, se intercambian
+function moveTo(ci,from,to){
+  const all=placed(ci),A=all.find(x=>x.k===from&&!x.slot),B=all.find(x=>x.k===to);if(!A||!B||from===to)return;
+  const lu={};all.forEach(x=>{if(!x.slot)lu[x.k]=x.ea});lu[to]=A.ea;if(B.slot)delete lu[from];else lu[from]=B.ea;
+  const picks=S.picks.map(p=>({...p})),capPos=Array.from({length:S.caps.length},(_,i)=>S.capPos?.[i]||'');
+  const set=(x,pos)=>{if(x.cap)capPos[ci]=pos;else picks[x.i].pos=pos};set(A,B.pos);if(!B.slot)set(B,A.pos);
+  saveState({picks,capPos,lu:{...S.lu,[ci]:lu}})}
+// Arrastrar con ratón o dedo, o tocar a uno y luego el destino
+let drag=null,selK=null;
+$('teams').addEventListener('pointerdown',e=>{
+  const m=e.target.closest('.tvp,.slot'),pt=m?.closest('.tvpitch');if(!admin||!pt||e.button)return;
+  const ci=+pt.dataset.ci;if(m.classList.contains('slot')){if(selK?.ci===ci){const f=selK.k;selK=null;moveTo(ci,f,m.dataset.k)}return}
+  e.preventDefault();drag={m,pt,ci,k:m.dataset.k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+  drag.on=true;drag.m.classList.add('drag');const b=drag.pt.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;drag.m.style.left=X+'px';drag.m.style.top=Y+'px';
+  let best=null,bd=b.width*.14;drag.pt.querySelectorAll('[data-k]').forEach(n=>{n.classList.remove('tgt');if(n===drag.m)return;const d=Math.hypot(parseFloat(n.style.left)/100*b.width-X,parseFloat(n.style.top)/100*b.height-Y);if(d<bd){bd=d;best=n}});
+  best?.classList.add('tgt');drag.to=best?.dataset.k});
+const endDrag=(e,ok)=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(d.on){selK=null;if(ok&&d.to)moveTo(d.ci,d.k,d.to);renderTeams();return}
+  if(!ok)return;if(selK&&selK.ci===d.ci&&selK.k!==d.k){const f=selK.k;selK=null;moveTo(d.ci,f,d.k)}else selK=selK?.ci===d.ci&&selK.k===d.k?null:{ci:d.ci,k:d.k};renderTeams()};
+addEventListener('pointerup',e=>endDrag(e,true));addEventListener('pointercancel',e=>endDrag(e,false));
 const openTL=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.tl;if(k!=null&&e.target.isConnected)e.target.open?openTL.add(+k):openTL.delete(+k)},true);
 function renderTeams(){
+  if(drag?.on)return;
   const t=turn(),per=S.rounds.length;
   $('teams').innerHTML=S.caps.map((c,ci)=>{
-    const ro=roster(ci),N=per+1,form=SLOTS.slice(0,N),need=k=>form.filter(x=>x===k).length,has=k=>ro.filter(x=>x.pos===k).length;
+    const ro=roster(ci),N=per+1,form=slotsOf(ci),need=k=>form.filter(x=>x===k).length,has=k=>ro.filter(x=>x.pos===k).length;
     const lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000,now=t&&t.cap===ci;
-    // huecos que faltan según el dibujo, sin pasarse del tamaño de la plantilla
-    const left={};CODES.forEach(k=>left[k]=Math.max(0,need(k)-has(k)));
-    const slots=form.filter(k=>left[k]-->0).slice(0,Math.max(0,N-ro.length)).map(pos=>({pos,slot:1}));
-    const pitch=tvSpots([...ro,...slots]).map(x=>x.slot?`<div class="slot" style="left:${x.left}%;top:${x.top}%" aria-hidden="true">${x.pos}</div>`:`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
+    let holes=admin?99:Math.max(0,N-ro.length);
+    const pitch=placed(ci).map(x=>x.slot?(holes-->0?`<div class="slot" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%" aria-hidden="true">${x.pos}</div>`:''):`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}${selK?.ci===ci&&selK.k===x.k?' sel':''}" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
     const li=x=>`<li>${admin?'':`<span class="ps">${esc(x.pos)}</span>`}<span><button type="button" class="lnk" data-prof="${esc(x.ea)}">${esc(x.ea)}</button>${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
-    return `<div class="pt1${now?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="ph"><h3>${esc(club(ci))}</h3>${now?'<span class="elig">Eligiendo</span>':''}<span class="cp">${ro.length} de ${N}</span></div><div class="line" aria-label="Jugadores por posición">${CODES.filter(k=>need(k)||has(k)).map(k=>`<span class="${has(k)>=need(k)?'ok':''}">${k} ${has(k)}${need(k)?'/'+need(k):''}</span>`).join('')}</div><div class="cp">${c.name?`Capitán: <b>${esc(c.name)}</b>${S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:''}`:'Sin capitán todavía'}</div><div class="tvpitch">${PLINES}${pitch}</div>${ro.length?`<details data-tl="${ci}"${openTL.has(ci)?' open':''}><summary>${admin?'Lista y cambiar posiciones':'Ver la lista'}</summary><ol>${ro.map(li).join('')}</ol></details>`:''}</div>`;
+    return `<div class="pt1${now?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="ph"><h3>${esc(club(ci))}</h3>${now?'<span class="elig">Eligiendo</span>':''}<span class="cp">${ro.length} de ${N}</span></div><div class="line" aria-label="Jugadores por posición">${CODES.filter(k=>need(k)||has(k)).map(k=>`<span class="${has(k)>=need(k)?'ok':''}">${k} ${has(k)}${need(k)?'/'+need(k):''}</span>`).join('')}</div><div class="cp">${c.name?`Capitán: <b>${esc(c.name)}</b>${S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:''}`:'Sin capitán todavía'}</div><div class="frm">${admin?`<label for="fm${ci}">Dibujo</label><select id="fm${ci}" data-form="${ci}">${Object.keys(FORMS).map(f=>`<option${f===formOf(ci)?' selected':''}>${f}</option>`).join('')}</select><span class="note">${selK?.ci===ci?'Ahora toca el sitio al que va.':'Arrastra las cobayas para moverlas.'}</span>`:`<span>Dibujo <b>${formOf(ci)}</b></span>`}</div><div class="tvpitch${admin?' ed':''}" data-ci="${ci}">${PLINES}${pitch}</div>${ro.length?`<details data-tl="${ci}"${openTL.has(ci)?' open':''}><summary>${admin?'Lista y cambiar posiciones':'Ver la lista'}</summary><ol>${ro.map(li).join('')}</ol></details>`:''}</div>`;
   }).join('');
   renderLive(t);
   if(view3d>=S.caps.length)view3d=0;
@@ -236,7 +276,7 @@ function tvSpots(ro){
     arr.forEach((x,i)=>{let left;
       if(k==='CARR'&&n<=2)left=n===1?13:(i?87:13);
       else{const gap=n>1?Math.min(24,(k==='CARR'?76:66)/(n-1)):0;left=50+(i-(n-1)/2)*gap}
-      const stag=(k!=='POR'&&n>3)?(i%2?3.5:-3.5):0;
+      const stag=k==='POR'||n<4?0:n===4?(i%3?0:-5):(i%2?0:-6);
       out.push({...x,left,top:TVROW[k]+stag})})}
   return out}
 function renderTV(){
@@ -246,7 +286,7 @@ function renderTV(){
   $('tvTurn').innerHTML=S.phase==='draft'&&t?`<span class="onair">En directo</span><span>Ronda ${t.round+1}/${S.rounds.length}</span><b>Le toca a <em>${esc(club(t.cap))}</em></b>`:S.phase==='done'?'<span class="onair off">Draft terminado</span><b>Plantillas cerradas 🏆</b>':'<span class="onair off">Antes del draft</span><b>El draft aún no ha empezado</b>';
   $('tvClockBox').hidden=!(S.phase==='draft'&&t);$('tvClockBox').firstElementChild.textContent=S.pausedAt?'En pausa':'Tiempo';
   g.innerHTML=S.caps.map((c,ci)=>{const ro=roster(ci),per=S.rounds.length+1;
-    const ps=tvSpots(ro).map(x=>`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
+    const ps=placed(ci).filter(x=>!x.slot).map(x=>`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
     return `<div class="tvteam${t&&t.cap===ci&&S.phase==='draft'?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="tvh"><span class="sw"></span><b>${esc(club(ci))}</b><small>${ro.length}/${per}</small></div><div class="tvpitch"><svg class="tvl" viewBox="0 0 68 102" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffffffa6" stroke-width=".55"><rect x="2" y="2" width="64" height="98"/><line x1="2" y1="51" x2="66" y2="51"/><circle cx="34" cy="51" r="9.15"/><rect x="13.84" y="2" width="40.32" height="16.5"/><rect x="13.84" y="83.5" width="40.32" height="16.5"/><rect x="24.84" y="2" width="18.32" height="5.5"/><rect x="24.84" y="94.5" width="18.32" height="5.5"/></g><circle cx="34" cy="51" r=".8" fill="#ffffffa6"/></svg>${ps||'<p class="tvnone">Sin jugadores todavía</p>'}</div></div>`}).join('');
 }
 $('tvFull')?.addEventListener('click',()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>{})});
@@ -380,6 +420,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const x=e.target;if(x.id==='xiSel'){xiEd=x.value;renderRank();return}if(!admin)return;
+  if(x.dataset.form!=null){selK=null;saveState({forms:{...S.forms,[x.dataset.form]:x.value}});return}
   if(x.dataset.ppos!=null){const i=+x.dataset.ppos;const picks=S.picks.map((p,k)=>k===i?{...p,pos:x.value}:p);saveState({picks})}
   else if(x.dataset.cpos!=null){const ci=+x.dataset.cpos,cp=[...(S.capPos||[])];cp[ci]=x.value;saveState({capPos:cp})}
   else if(x.dataset.e1||x.dataset.e2!=null){const id=x.dataset.e1||x.dataset.e2,p=P[id];if(!p)return;const n={...p};if(x.dataset.e1)n.pos1=x.value;else n.pos2=x.value;if(n.pos2===n.pos1)n.pos2='';try{await put('players',id,n)}catch{say('mMan','No se pudo cambiar.',1)}}
@@ -438,7 +479,7 @@ $('bStart').onclick=async()=>{
   const need=c.caps.length*c.rounds.length,have=Object.values(P).filter(p=>!c.caps.some(k=>low(k.name)===low(p.ea))).length;
   if(!await ask('¿Sortear y empezar?',`Se cierra la inscripción y se sortea el orden. Hacen falta ${need} jugadores y hay ${have}.`))return;
   const order=[...c.caps.keys()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-  saveState({...c,capPos:[],open:false,phase:'draft',order,picks:[],pausedAt:0,turnAt:Date.now()});location.hash='sala';
+  saveState({...c,capPos:[],lu:{},open:false,phase:'draft',order,picks:[],pausedAt:0,turnAt:Date.now()});location.hash='sala';
 };
 $('bClockReset').onclick=()=>saveState({turnAt:Date.now(),pausedAt:0});
 $('bPause').onclick=()=>saveState(S.pausedAt?{turnAt:S.turnAt+Date.now()-S.pausedAt,pausedAt:0}:{pausedAt:Date.now()});
@@ -450,7 +491,7 @@ $('bNew').onclick=async()=>{
   const ed={name:S.edName,at:Date.now(),teams:S.caps.map((c,i)=>({club:club(i),cap:c.name,roster:roster(i).map(x=>({ea:x.ea,pos:x.pos}))})),champ:fin.w};
   try{if(S.picks.length)await put('eds',S.ed,ed);for(const id of Object.keys(P))await put('players',id,null)}catch{return say('mRes','No se pudo cerrar la edición.',1)}
   const n=(+(/\d+/.exec(S.edName)||[0])[0]||0)+1;
-  saveState({open:false,phase:'signup',ed:uid('e'),edName:'Edición '+n,order:[],picks:[],capPos:[],turnAt:0,pausedAt:0,when:''}).then(k=>k&&say('mRes','Edición guardada en el historial.'));
+  saveState({open:false,phase:'signup',ed:uid('e'),edName:'Edición '+n,order:[],picks:[],capPos:[],lu:{},turnAt:0,pausedAt:0,when:''}).then(k=>k&&say('mRes','Edición guardada en el historial.'));
 };
 
 // partido
@@ -542,7 +583,6 @@ function renderStats(){
 
 // ================= pizarra 3D =================
 let T3=null;
-const SPOT={POR:[0,-44],DFC:[0,-30],CARR:[0,-8],MCD:[0,-16],MV:[0,2],DC:[0,26]};
 function init3d(){
   const THREE=window.THREE,cv=$('cv'),stage=$('stage');
   const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -572,9 +612,9 @@ function init3d(){
 function label3d(THREE,text,sub){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#0b1f17dd';g.beginPath();g.roundRect?g.roundRect(8,14,496,100,24):g.rect(8,14,496,100);g.fill();g.fillStyle='#ffd23f';g.font='600 30px Archivo, sans-serif';g.textAlign='center';g.fillText(sub,256,52);g.fillStyle='#f6f8f2';g.font='900 46px "Big Shoulders Display", Impact, sans-serif';g.fillText(text.length>18?text.slice(0,17)+'…':text,256,100);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(16,4,1);return s}
 function draw3d(){
   if(!T3)return;const {THREE,team}=T3;while(team.children.length){const o=team.children.pop();o.traverse?.(x=>{x.geometry?.dispose();x.material?.map?.dispose();x.material?.dispose()})}
-  const ro=roster(view3d),[bg]=TC[view3d%8],used={};
-  ro.forEach(x=>{const k=x.pos in SPOT?x.pos:'MV',n=used[k]=(used[k]||0)+1,[bx,bz]=SPOT[k];const off=k==='CARR'?(n%2?-26:26):n===1?0:(n%2?1:-1)*Math.ceil((n-1)/2)*12;
-    const gp=new THREE.Group();gp.position.set(bx+off,0,-bz);
+  const ro=roster(view3d),[bg]=TC[view3d%8];
+  placed(view3d).filter(x=>!x.slot).forEach(x=>{const bx=(x.left-50)*.68,bz=(50-x.top)*1.02;
+    const gp=new THREE.Group();gp.position.set(bx,0,-bz);
     const body=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.2,5,20),new THREE.MeshLambertMaterial({color:bg}));body.position.y=2.5;
     const head=new THREE.Mesh(new THREE.SphereGeometry(1.4,16,12),new THREE.MeshLambertMaterial({color:0xe0b48c}));head.position.y=6.3;
     const base=new THREE.Mesh(new THREE.CircleGeometry(3,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3}));base.rotation.x=-Math.PI/2;base.position.y=.05;
