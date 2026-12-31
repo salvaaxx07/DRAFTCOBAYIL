@@ -208,7 +208,6 @@ section.tv{padding:0;min-height:100vh;background:radial-gradient(ellipse at top,
 @media(max-width:1100px){.fcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.pteams{grid-template-columns:minmax(0,1fr)}.fcols{grid-template-columns:repeat(2,minmax(0,1fr))}.sbtns .btn{font-size:14px}.pt1{padding:12px}}
 .slib{margin-top:36px}
-.dv.new{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .n small .dv{margin-right:4px}.pl.taken .n .lnk{text-decoration:inherit}
 .team .line{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px 0}.team .line span{font-size:12px;font-weight:600;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:1px 6px}.team .line .ok{background:var(--chip);color:var(--ink);border:1px solid transparent}
 .twb{margin-bottom:22px}.twp iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:12px;background:#000}
@@ -293,7 +292,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--y);text-underline-offset:3px;text-decoration-thickness:2px;text-align:left;min-height:32px}
 .dv{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);white-space:nowrap}
-.dv.L{background:var(--y);color:var(--yk)}
+.dv.r0{background:#f0dcc0;color:#4a2c10}.dv.r1{background:#8a4b1f;color:#fff}.dv.r2{background:#c9152f;color:#fff}.dv.r3{background:linear-gradient(100deg,#ffd23f,#fff0a8 50%,#ffb81f);color:#2a1a00}.dv.r3::before{content:"👑 "}
+select.dv.dv{appearance:none;-webkit-appearance:none;border:0;width:auto;min-height:32px;padding:2px 24px 2px 10px;cursor:pointer;font-family:inherit;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:calc(100% - 14px) 55%,calc(100% - 9px) 55%;background-repeat:no-repeat}
+select.dv.r3{background-color:#ffd23f}select.dv option{background:#fff;color:#1a1214}
+.tvp em{display:block;font-style:normal;font-weight:800;text-align:center;font-size:.82em;line-height:1.2}.tvp em.r0{color:#f0dcc0}.tvp em.r1{color:#e9a56b}.tvp em.r2{color:#ff8b98}.tvp em.r3{color:#ffd23f}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .podium div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
 .podium div:first-child{border:3px solid var(--y)}
@@ -480,12 +482,12 @@ dialog ul{padding-left:20px}
   <div class="two" id="rkMain">
     <div>
       <div class="filters"><input id="rq" type="search" placeholder="Buscar jugador" aria-label="Buscar en el ranking"></div>
-      <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Jugador</th><th class="num">Nivel</th><th>División</th><th class="num">PJ</th><th>G-E-P</th><th class="num">MVP</th></tr></thead><tbody id="tRank"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Jugador</th><th class="num">Nivel</th><th>Rango</th><th class="num">PJ</th><th>G-E-P</th><th class="num">MVP</th></tr></thead><tbody id="tRank"></tbody></table></div>
     </div>
     <div class="box">
-      <h3>Divisiones</h3>
-      <p class="note">Banquillo menos de 950 · Fondo Sur 950 · Tribuna 1050 · Palco 1150 · Leyenda 1250.</p>
-      <div class="chartbox"><canvas id="chDiv" role="img" aria-label="Gráfico de jugadores por división"></canvas></div>
+      <h3>Rangos</h3>
+      <p class="note">Todos empiezan de Cobayita. Cobaya: más de 1000 de nivel · Cobaya Plus: 1100 · Cobaya Master: 1200. Un admin también puede poner el rango a mano.</p>
+      <div class="chartbox"><canvas id="chDiv" role="img" aria-label="Gráfico de jugadores por rango"></canvas></div>
       <ul id="divList" class="note"></ul>
     </div>
   </div>
@@ -647,8 +649,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js?v=20261231g"></script>
-<script src="app.js?v=20261231g"></script>
+<script src="firebase-config.js?v=20261231h"></script>
+<script src="app.js?v=20261231h"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

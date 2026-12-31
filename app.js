@@ -16,8 +16,10 @@ const PNAME=Object.fromEntries(POS);
 const PCOL={POR:'#e0731a',DFC:'#2f6fd8',CARR:'#0f8f86',MCD:'#7a3fc9',MV:'#1f7a3a',DC:'#c2185b'};
 const chip=(c,sec)=>c?`<span class="pos c ${esc(c)}${sec?' sec':''}">${esc(c)}${sec?' (2a)':''}</span>`:'';
 const TC=[['#ffd23f','#1a1214'],['#111111','#fff'],['#2f6fd8','#fff'],['#f6f8f2','#0b1f17'],['#8b46d6','#fff'],['#14a39a','#0b1f17'],['#f08a24','#0b1f17'],['#d9407f','#fff']];
-const DIVS=[[1250,'Leyenda','L'],[1150,'Palco',''],[1050,'Tribuna',''],[950,'Fondo Sur',''],[-1e9,'Banquillo','']];
+// Rangos: salen del nivel, salvo que un admin ponga uno a mano (S.tiers)
+const DIVS=[[1200,'Cobaya Master','r3'],[1100,'Cobaya Plus','r2'],[1001,'Cobaya','r1'],[-1e9,'Cobayita','r0']];
 const divOf=r=>DIVS.find(d=>r>=d[0]);
+const tierOf=ea=>DIVS[3-S.tiers?.['k'+low(ea)]]||divOf(rankOf(ea)?.r??1000);
 const FUR=[['#d98b3a','#fff'],['#2b2224','#fff'],['#f6efe7','#e0a15a'],['#8a5a3b','#f6efe7'],['#e9b26b','#fff'],['#5b4636','#f1d3a8']];
 const furOf=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return FUR[h%FUR.length]};
 // Cobaya con la camiseta del equipo (o de su posición) y el código en el pecho
@@ -82,7 +84,10 @@ const edName=id=>E[id]?.name||(id===S.ed?S.edName:'Edición antigua');
 const signed=ea=>Object.values(P).find(x=>low(x.ea)===low(ea));
 const rankOf=ea=>RANK.find(x=>low(x.ea)===low(ea));
 const mainPos=p=>Object.entries(p.posc||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||signed(p.ea)?.pos1||'';
-const divTag=ea=>{const p=rankOf(ea);if(!p||!p.pj)return '<span class="dv new">Debuta</span>';const d=divOf(p.r);return `<span class="dv ${d[2]}">${d[1]}</span>`};
+const divTag=ea=>{const d=tierOf(ea);return `<span class="dv ${d[2]}">${d[1]}</span>`};
+// Los admins ven el rango como desplegable para ponerlo a mano
+const divSel=ea=>{if(!admin)return divTag(ea);const m=S.tiers?.['k'+low(ea)],d=tierOf(ea);
+  return `<select class="dv ${d[2]}" data-tier="${esc(ea)}" aria-label="Rango de ${esc(ea)}">${DIVS.map((x,i)=>`<option value="${3-i}"${x===d?' selected':''}>${x[1]}</option>`).reverse().join('')}${m!=null?'<option value="">Según su nivel</option>':''}</select>`};
 
 // ================= medallas =================
 const streak=h=>{let b=0,c=0;h.forEach(x=>{if(x.s==null)return;c=x.s===1||x.pen?c+1:0;b=Math.max(b,c)});return b};
@@ -101,7 +106,7 @@ const MEDALS=[
   ['👑','Capitán campeón','Gana un draft llevando el brazalete',p=>p.capTit>0],
   ['🧪','Cobaya de laboratorio','Juega drafts en tres posiciones distintas',p=>Object.keys(p.posc||{}).length>=3],
   ['🎡','Vueltas a la rueda','Juega diez partidos',p=>p.pj>=10],
-  ['🛋️','Asiento en Palco','Llega a la división Palco',p=>p.hist.some(x=>x.r>=1150)]
+  ['👑','Cobaya Master','Llega a 1200 de nivel',p=>p.hist.some(x=>x.r>=1200)]
 ];
 const medalsOf=p=>MEDALS.filter(m=>m[3](p));
 
@@ -142,7 +147,7 @@ $('twBtn').onclick=()=>{const on=$('twP').firstChild;$('twBtn').textContent=on?'
 
 // ================= cromo descargable =================
 async function makeCard(ea){
-  const p=rankOf(ea)||{ea,r:1000,pj:0,g:0,e:0,p:0,mvp:0,tit:0,hist:[],posc:{}},sg=signed(ea),pos=sg?.pos1||mainPos(p)||'MV',d=p.pj?divOf(p.r)[1]:'Debutante';
+  const p=rankOf(ea)||{ea,r:1000,pj:0,g:0,e:0,p:0,mvp:0,tit:0,hist:[],posc:{}},sg=signed(ea),pos=sg?.pos1||mainPos(p)||'MV',d=tierOf(p.ea)[1];
   try{await Promise.all([document.fonts.load('900 60px "Big Shoulders Display"'),document.fonts.load('700 30px Archivo')])}catch{}
   const img=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
   const svg=shirt(pos,null,p.ea).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" ');
@@ -244,8 +249,8 @@ function renderTeams(){
     const ro=roster(ci),N=per+1,form=slotsOf(ci),need=k=>form.filter(x=>x===k).length,has=k=>ro.filter(x=>x.pos===k).length;
     const lastI=S.picks.length-1,fresh=S.picks[lastI]&&Date.now()-(S.picks[lastI].at||0)<8000,now=t&&t.cap===ci;
     let holes=admin?99:Math.max(0,N-ro.length);
-    const pitch=placed(ci).map(x=>x.slot?(holes-->0?`<div class="slot" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%" aria-hidden="true">${x.pos}</div>`:''):`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}${selK?.ci===ci&&selK.k===x.k?' sel':''}" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
-    const li=x=>`<li>${admin?'':`<span class="ps">${esc(x.pos)}</span>`}<span><button type="button" class="lnk" data-prof="${esc(x.ea)}">${esc(x.ea)}</button>${x.cap?' <span class="tag">capitán</span>':''}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
+    const pitch=placed(ci).map(x=>x.slot?(holes-->0?`<div class="slot" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%" aria-hidden="true">${x.pos}</div>`:''):`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}${selK?.ci===ci&&selK.k===x.k?' sel':''}" data-k="${x.k}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}<em class="${tierOf(x.ea)[2]}">${tierOf(x.ea)[1]}</em></span></div>`).join('');
+    const li=x=>`<li>${admin?'':`<span class="ps">${esc(x.pos)}</span>`}<span><button type="button" class="lnk" data-prof="${esc(x.ea)}">${esc(x.ea)}</button>${x.cap?' <span class="tag">capitán</span>':''} ${divTag(x.ea)}</span>${admin?posSel(x.pos,x.cap?`data-cpos="${ci}" aria-label="Posición de ${esc(x.ea)}"`:`data-ppos="${x.i}" aria-label="Posición de ${esc(x.ea)}"`):''}</li>`;
     return `<div class="pt1${now?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="ph"><h3>${esc(club(ci))}</h3>${now?'<span class="elig">Eligiendo</span>':''}<span class="cp">${ro.length} de ${N}</span></div><div class="line" aria-label="Jugadores por posición">${CODES.filter(k=>need(k)||has(k)).map(k=>`<span class="${has(k)>=need(k)?'ok':''}">${k} ${has(k)}${need(k)?'/'+need(k):''}</span>`).join('')}</div><div class="cp">${c.name?`Capitán: <b>${esc(c.name)}</b>${S.order.length?` · elige ${S.order.indexOf(ci)+1}º`:''}`:'Sin capitán todavía'}</div><div class="frm">${admin?`<label for="fm${ci}">Dibujo</label><select id="fm${ci}" data-form="${ci}">${Object.keys(FORMS).map(f=>`<option${f===formOf(ci)?' selected':''}>${f}</option>`).join('')}</select><span class="note">${selK?.ci===ci?'Ahora toca el sitio al que va.':'Arrastra las cobayas para moverlas.'}</span>`:`<span>Dibujo <b>${formOf(ci)}</b></span>`}</div><div class="tvpitch${admin?' ed':''}" data-ci="${ci}">${PLINES}${pitch}</div>${ro.length?`<details data-tl="${ci}"${openTL.has(ci)?' open':''}><summary>${admin?'Lista y cambiar posiciones':'Ver la lista'}</summary><ol>${ro.map(li).join('')}</ol></details>`:''}</div>`;
   }).join('');
   renderLive(t);
@@ -286,7 +291,7 @@ function renderTV(){
   $('tvTurn').innerHTML=S.phase==='draft'&&t?`<span class="onair">En directo</span><span>Ronda ${t.round+1}/${S.rounds.length}</span><b>Le toca a <em>${esc(club(t.cap))}</em></b>`:S.phase==='done'?'<span class="onair off">Draft terminado</span><b>Plantillas cerradas 🏆</b>':'<span class="onair off">Antes del draft</span><b>El draft aún no ha empezado</b>';
   $('tvClockBox').hidden=!(S.phase==='draft'&&t);$('tvClockBox').firstElementChild.textContent=S.pausedAt?'En pausa':'Tiempo';
   g.innerHTML=S.caps.map((c,ci)=>{const ro=roster(ci),per=S.rounds.length+1;
-    const ps=placed(ci).filter(x=>!x.slot).map(x=>`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}</span></div>`).join('');
+    const ps=placed(ci).filter(x=>!x.slot).map(x=>`<div class="tvp${x.cap?' cap':''}${fresh&&x.i===lastI?' new':''}" style="left:${x.left}%;top:${x.top}%">${shirt(x.pos,ci,`${x.ea}, ${PNAME[x.pos]||x.pos}`)}<span>${x.cap?'<i>C</i>':''}${esc(x.ea)}<em class="${tierOf(x.ea)[2]}">${tierOf(x.ea)[1]}</em></span></div>`).join('');
     return `<div class="tvteam${t&&t.cap===ci&&S.phase==='draft'?' now':''}" style="--tc:${TC[ci%8][0]}"><div class="tvh"><span class="sw"></span><b>${esc(club(ci))}</b><small>${ro.length}/${per}</small></div><div class="tvpitch"><svg class="tvl" viewBox="0 0 68 102" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffffffa6" stroke-width=".55"><rect x="2" y="2" width="64" height="98"/><line x1="2" y1="51" x2="66" y2="51"/><circle cx="34" cy="51" r="9.15"/><rect x="13.84" y="2" width="40.32" height="16.5"/><rect x="13.84" y="83.5" width="40.32" height="16.5"/><rect x="24.84" y="2" width="18.32" height="5.5"/><rect x="24.84" y="94.5" width="18.32" height="5.5"/></g><circle cx="34" cy="51" r=".8" fill="#ffffffa6"/></svg>${ps||'<p class="tvnone">Sin jugadores todavía</p>'}</div></div>`}).join('');
 }
 $('tvFull')?.addEventListener('click',()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>{})});
@@ -300,7 +305,7 @@ function renderPlayers(){
       const who=isT?club(ti):isC?'Capitán de '+club(ci):'';
       const right=admin&&e?`<button class="btn sm" data-pick="${esc(p.id)}" aria-label="Elegir a ${esc(p.ea)}">Elegir</button>`:`<span class="tag">${esc(who)}</span>`;
       const sp=sec?p.pos2:p.pos1;
-      return `<div class="pl${isT||isC?' taken':''}">${shirt(sp,isT?ti:isC?ci:null,`${p.ea}, ${PNAME[sp]||sp}${sec?' como segunda posición':''}`)}<span class="n"><b><button type="button" class="lnk" data-prof="${esc(p.ea)}">${esc(p.ea)}</button></b>${chip(p.pos1)}${chip(p.pos2,1)}<small>${divTag(p.ea)} ${esc(p.plat||'')}</small></span>${right}</div>`};
+      return `<div class="pl${isT||isC?' taken':''}">${shirt(sp,isT?ti:isC?ci:null,`${p.ea}, ${PNAME[sp]||sp}${sec?' como segunda posición':''}`)}<span class="n"><b><button type="button" class="lnk" data-prof="${esc(p.ea)}">${esc(p.ea)}</button></b>${chip(p.pos1)}${chip(p.pos2,1)}<small>${divSel(p.ea)} ${esc(p.plat||'')}</small></span>${right}</div>`};
   $('groups').innerHTML=CODES.filter(g=>fPos==='ALL'||fPos===g).map(g=>{
     const okq=p=>(!q||low(p.ea).includes(q))&&(!free||!(p.id in tk)&&capIdx(p.ea)<0);
     const all=list.filter(p=>p.pos1===g),sec=list.filter(p=>p.pos2===g&&p.pos1!==g),libres=all.filter(p=>!(p.id in tk)&&capIdx(p.ea)<0).length;
@@ -336,10 +341,10 @@ function renderBracket(){
 }
 function renderRank(){
   renderRkTabs();const q=low($('rq').value);
-  $('podium').innerHTML=RANK.slice(0,3).map((p,i)=>`<div><span>${i+1}º</span><b>${esc(p.ea)}</b><span>${p.r} · ${divOf(p.r)[1]}</span></div>`).join('')||'';
+  $('podium').innerHTML=RANK.slice(0,3).map((p,i)=>`<div><span>${i+1}º</span><b>${esc(p.ea)}</b><span>${p.r} · ${tierOf(p.ea)[1]}</span></div>`).join('')||'';
   const rows=RANK.map((p,i)=>({p,i})).filter(x=>!q||low(x.p.ea).includes(q));
-  $('tRank').innerHTML=rows.map(({p,i})=>{const d=divOf(p.r);return `<tr><td>${i+1}</td><td><button class="lnk" data-prof="${esc(p.ea)}">${esc(p.ea)}</button></td><td class="num">${p.r}</td><td><span class="dv ${d[2]}">${d[1]}</span></td><td class="num">${p.pj}</td><td>${p.g}-${p.e}-${p.p}</td><td class="num">${p.mvp}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">El ranking empieza con el primer partido.</td></tr>';
-  const cnt=DIVS.map(d=>[d[1],RANK.filter(p=>divOf(p.r)[1]===d[1]).length]).reverse();
+  $('tRank').innerHTML=rows.map(({p,i})=>{const d=tierOf(p.ea);return `<tr><td>${i+1}</td><td><button class="lnk" data-prof="${esc(p.ea)}">${esc(p.ea)}</button></td><td class="num">${p.r}</td><td><span class="dv ${d[2]}">${d[1]}</span></td><td class="num">${p.pj}</td><td>${p.g}-${p.e}-${p.p}</td><td class="num">${p.mvp}</td></tr>`}).join('')||'<tr><td colspan="7" class="note">El ranking empieza con el primer partido.</td></tr>';
+  const cnt=DIVS.map(d=>[d[1],RANK.filter(p=>tierOf(p.ea)===d).length]).reverse();
   $('divList').innerHTML=cnt.map(([n,c])=>`<li>${n}: ${c}</li>`).join('');
   drawDivChart(cnt);
 }
@@ -420,6 +425,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const x=e.target;if(x.id==='xiSel'){xiEd=x.value;renderRank();return}if(!admin)return;
+  if(x.dataset.tier!=null){const ts={...S.tiers},k='k'+low(x.dataset.tier);if(x.value==='')delete ts[k];else ts[k]=+x.value;const o=$('dProf').open&&x.closest('#dProf');saveState({tiers:ts});if(o)$('profBody').querySelector('[data-tier]').outerHTML=divSel(x.dataset.tier);return}
   if(x.dataset.form!=null){selK=null;saveState({forms:{...S.forms,[x.dataset.form]:x.value}});return}
   if(x.dataset.ppos!=null){const i=+x.dataset.ppos;const picks=S.picks.map((p,k)=>k===i?{...p,pos:x.value}:p);saveState({picks})}
   else if(x.dataset.cpos!=null){const ci=+x.dataset.cpos,cp=[...(S.capPos||[])];cp[ci]=x.value;saveState({capPos:cp})}
@@ -515,9 +521,9 @@ $('bDelMatch').onclick=async()=>{if(!curMatch)return;try{await put('matches',cur
 
 // perfil
 function openProf(ea){
-  const rk=rankOf(ea),pl=signed(ea);if(!rk&&!pl)return;const p=rk||{ea:pl.ea,r:1000,pj:0,g:0,e:0,p:0,mvp:0,tit:0,dr:0,ns:0,hist:[],posc:{}},d=p.pj?divOf(p.r):[0,'Debuta','new'],pos=RANK.indexOf(p)+1,md=medalsOf(p);
+  const rk=rankOf(ea),pl=signed(ea);if(!rk&&!pl)return;const p=rk||{ea:pl.ea,r:1000,pj:0,g:0,e:0,p:0,mvp:0,tit:0,dr:0,ns:0,hist:[],posc:{}},pos=RANK.indexOf(p)+1,md=medalsOf(p);
   const h=p.hist,W=460,H=90;let path='';if(h.length){const rs=[1000,...h.map(x=>x.r)],mn=Math.min(...rs)-10,mx=Math.max(...rs)+10;path=rs.map((r,i)=>`${i?'L':'M'}${(i/(rs.length-1||1)*W).toFixed(1)} ${(H-(r-mn)/(mx-mn)*H).toFixed(1)}`).join(' ')}
-  $('profBody').innerHTML=`<div class="prof">${shirt(pl?.pos1||mainPos(p),null,`${p.ea}${pl?', '+(PNAME[pl.pos1]||pl.pos1):''}`)}<div><h2 id="dProfT" style="margin:0;overflow-wrap:anywhere">${esc(p.ea)}</h2><span class="dv ${d[2]}">${d[1]}</span> <span class="note">${pos?pos+'º del ranking':'Sin partidos todavía'}${pl?` · ${esc(pl.pos1)}${pl.pos2?'/'+esc(pl.pos2):''}`:''}</span></div></div>
+  $('profBody').innerHTML=`<div class="prof">${shirt(pl?.pos1||mainPos(p),null,`${p.ea}${pl?', '+(PNAME[pl.pos1]||pl.pos1):''}`)}<div><h2 id="dProfT" style="margin:0;overflow-wrap:anywhere">${esc(p.ea)}</h2>${divSel(p.ea)} <span class="note">${pos?pos+'º del ranking':'Sin partidos todavía'}${pl?` · ${esc(pl.pos1)}${pl.pos2?'/'+esc(pl.pos2):''}`:''}</span></div></div>
   <div class="kpi"><div><b>${p.r}</b><small>Nivel</small></div><div><b>${p.g}-${p.e}-${p.p}</b><small>G-E-P en ${p.pj}</small></div><div><b>${p.tit}</b><small>Títulos · ${p.dr} ${p.dr===1?'draft':'drafts'}</small></div></div>
   ${path?`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evolución del nivel de ${esc(p.ea)}: de 1000 a ${p.r}"><path d="${path}" fill="none" stroke="var(--hl)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`:''}
   <h3>Medallas (${md.length} de ${MEDALS.length})</h3><div class="mds">${md.map(m=>`<span title="${m[2]}">${m[0]} ${m[1]}</span>`).join('')||'<span class="note">Ninguna todavía.</span>'}</div>
