@@ -355,7 +355,7 @@ dialog ul{padding-left:20px}
 <div id="prog" role="progressbar" aria-label="Carga de la página" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <header><div class="w">
   <a class="logo" href="#inicio"><img src="escudo.webp" alt="Escudo de DRAFT COBAYIL: una cobaya con camiseta roja, micrófono y balón" width="36" height="36"><span>DRAFT <b>COBAYIL</b></span></a>
-  <nav class="top" aria-label="Apartados"><a href="#inicio">Inicio</a><a href="#sala">Sala</a><a href="#apuntados">Apuntados</a><a href="#partidos">Partidos</a><a href="#ranking">Ranking</a><a href="#historial">Historial</a><a href="#noticias">Noticias</a><a href="#normas">Normas</a><a href="#panel" class="adm" hidden>Panel</a></nav>
+  <nav class="top" aria-label="Apartados"><a href="#inicio">Inicio</a><a href="#draft">Draft</a><a href="#sala">Sala</a><a href="#partidos">Partidos</a><a href="#ranking">Ranking</a><a href="#historial">Historial</a><a href="#normas">Normas</a><a href="#panel" class="adm" hidden>Panel</a></nav>
   <a class="btn sm" href="#apuntarse">Apuntarme</a>
 </div></header>
 <div class="banner" id="demo" hidden>Modo prueba: sin conexión a la base de datos. Los datos son de ejemplo y se pierden al recargar.</div>
@@ -382,9 +382,8 @@ dialog ul{padding-left:20px}
 <section class="alt"><div class="w">
   <h2>Apartados</h2>
   <div class="tiles">
+    <a href="#draft" style="--img:url(t-apuntarse.webp)" class="y"><b>Draft</b><span id="tAp">Apúntate y mira quién está</span></a>
     <a href="#sala" style="--img:url(t-sala.webp)"><b>Sala</b><span>Equipos en directo y pizarra 3D</span></a>
-    <a href="#apuntados" style="--img:url(t-apuntados.webp)"><b>Apuntados</b><span id="tAp">Quién está en la lista</span></a>
-    <a href="#apuntarse" style="--img:url(t-apuntarse.webp)" class="y"><b>Apuntarme</b><span>ID de EA y posición</span></a>
     <a href="#partidos" style="--img:url(t-partidos.webp)"><b>Partidos</b><span>Cuadro y resultados</span></a>
     <a href="#ranking" style="--img:url(t-ranking.webp)"><b>Ranking</b><span>Nivel, once ideal y medallas</span></a>
     <a href="#historial" style="--img:url(t-historial.webp)"><b>Historial</b><span>Ediciones y campeones</span></a>
@@ -414,18 +413,8 @@ dialog ul{padding-left:20px}
   <div class="tvgrid" id="tvGrid"></div>
 </section>
 
-<section data-v class="alt" id="apuntados"><div class="w">
-  <div class="sh"><div><h2 id="apTitle">Jugadores apuntados</h2><p class="lead">Se actualiza sola. Los elegidos salen tachados con su equipo.</p></div><a class="btn" href="#apuntarse">Apuntarme</a></div>
-  <div class="filters">
-    <input id="fq" type="search" placeholder="Buscar por ID de EA" aria-label="Buscar jugador">
-    <div class="tabs" id="fPos" role="group" aria-label="Filtrar por línea"></div>
-    <label class="chk"><input type="checkbox" id="fFree"> Solo libres</label>
-  </div>
-  <div class="grp" id="groups"></div>
-</div></section>
-
 <section data-v id="apuntarse">
-  <div class="cover"><img src="grada.webp" alt="Grada llena de cobayas aficionadas con bufandas rojas y amarillas, balones y un cerdito con una bengala" width="1672" height="941" loading="lazy" style="object-position:right 45%"><div class="w" style="max-width:720px"><h2>Apuntarme al draft</h2><p class="lead">Tu ID de EA, tus posiciones y tu plataforma. Puedes cambiarlo o borrarte mientras la inscripción esté abierta.</p></div></div>
+  <div class="cover"><img src="grada.webp" alt="Grada llena de cobayas aficionadas con bufandas rojas y amarillas, balones y un cerdito con una bengala" width="1672" height="941" loading="lazy" style="object-position:right 45%"><div class="w"><div class="sh" style="margin:0"><div><h2>Draft</h2><p class="lead">Apúntate con tu ID de EA y tus posiciones. Puedes cambiarlo o borrarte mientras la inscripción esté abierta.</p></div><button type="button" class="btn" id="bToList">Ver apuntados</button></div></div></div>
 <div class="w" style="max-width:720px">
   <div class="box closed" id="signClosed" style="margin-top:18px" hidden><b>No hay ningún draft abierto</b><p class="lead" style="margin:0 auto 16px">Solo te puedes apuntar cuando el organizador abre un draft con día y hora. Pásate por aquí cuando lo avise.</p><a class="btn" href="#normas">Leer las normas</a></div>
   <div class="box" style="margin-top:18px" id="signBox">
@@ -440,6 +429,16 @@ dialog ul{padding-left:20px}
       <p class="note">Se ven tu ID, tus posiciones y tu plataforma. <button type="button" class="lnk" data-open="dPriv">Qué se guarda</button></p>
     </form>
   </div>
+</div></section>
+
+<section data-v class="alt" id="apuntados"><div class="w">
+  <div class="sh"><div><h2 id="apTitle">Jugadores apuntados</h2><p class="lead">Se actualiza sola. Los elegidos salen tachados con su equipo.</p></div><a class="btn" href="#sala">Ver la sala</a></div>
+  <div class="filters">
+    <input id="fq" type="search" placeholder="Buscar por ID de EA" aria-label="Buscar jugador">
+    <div class="tabs" id="fPos" role="group" aria-label="Filtrar por línea"></div>
+    <label class="chk"><input type="checkbox" id="fFree"> Solo libres</label>
+  </div>
+  <div class="grp" id="groups"></div>
 </div></section>
 
 <section data-v class="alt" id="normas"><div class="w" style="max-width:820px">
@@ -493,8 +492,12 @@ dialog ul{padding-left:20px}
   <div class="news" id="news"></div>
 </div></section>
 
+<section data-v class="alt" id="gate"><div class="w" style="max-width:520px">
+  <div class="box closed"><img src="escudo.webp" alt="" width="96" height="97"><h2 style="margin-top:12px">Panel de admins</h2><p class="lead" id="gateP" style="margin:0 auto 16px">Comprobando tu cuenta…</p><button type="button" class="btn" id="bGate" hidden>Entrar con Google</button></div>
+</div></section>
+
 <section data-v class="alt panel" id="panel"><div class="w">
-  <div class="phead"><div class="pt"><img src="escudo.webp" alt="" width="84" height="85"><div><h2>Panel del organizador</h2><p class="lead">Solo lo ves y lo tocas tú: entras con tu cuenta de Google desde el pie de la página.</p></div><a class="btn" href="#sala">Ir a la sala</a></div><div class="pstat" id="pStat"></div></div>
+  <div class="phead"><div class="pt"><img src="escudo.webp" alt="" width="84" height="85"><div><h2>Panel de admins</h2><p class="lead">Solo lo ven y lo tocan los admins.</p></div><a class="btn" href="#sala">Ir a la sala</a></div><div class="pstat" id="pStat"></div></div>
   <div class="two">
     <div class="box">
       <h3>1 · Edición e inscripción</h3>
@@ -541,7 +544,7 @@ dialog ul{padding-left:20px}
       <div class="msg" id="mCfg" role="status"></div>
       <div class="blk">
         <h3>3 · Draft</h3>
-        <p class="note">Pulsa “Elegir” junto a un jugador en Apuntados para dárselo al equipo que tiene el turno. En la Sala puedes cambiar la posición de cada fichaje.</p>
+        <p class="note">Pulsa “Elegir” junto a un jugador en Draft para dárselo al equipo que tiene el turno. En la Sala puedes cambiar la posición de cada fichaje.</p>
         <label class="chk"><input type="checkbox" id="autoPick"> Si se agota el reloj, elegir al azar</label>
         <div class="row" style="margin-top:8px"><button class="btn g sm" id="bPause">Pausar reloj</button><button class="btn g sm" id="bClockReset">Reiniciar reloj</button><button class="btn g sm" id="bUndo">Deshacer último pick</button></div>
       </div>
@@ -588,14 +591,14 @@ dialog ul{padding-left:20px}
     <p>Drafts de clubes pro.</p>
     <p id="fLinks"></p>
   </div>
-  <div><h3>Mapa de la web</h3><ul><li><a href="#inicio">Inicio</a></li><li><a href="#sala">Sala y pizarra 3D</a></li><li><a href="#apuntados">Apuntados</a></li><li><a href="#apuntarse">Apuntarme</a></li><li><a href="#partidos">Partidos</a></li></ul></div>
-  <div><h3>&nbsp;</h3><ul><li><a href="#ranking">Ranking</a></li><li><a href="#historial">Historial</a></li><li><a href="#noticias">Noticias</a></li><li><a href="#normas">Normas</a></li><li><button data-open="dPriv">Privacidad</button></li><li><button data-open="dTerms">Términos</button></li><li><button id="bOrg" type="button">Entrar como organizador</button></li></ul><p id="orgInfo" class="note" hidden></p></div>
+  <div><h3>Mapa de la web</h3><ul><li><a href="#inicio">Inicio</a></li><li><a href="#draft">Draft</a></li><li><a href="#sala">Sala y pizarra 3D</a></li><li><a href="#partidos">Partidos</a></li></ul></div>
+  <div><h3>&nbsp;</h3><ul><li><a href="#ranking">Ranking</a></li><li><a href="#historial">Historial</a></li><li><a href="#noticias">Noticias</a></li><li><a href="#normas">Normas</a></li><li><button data-open="dPriv">Privacidad</button></li><li><button data-open="dTerms">Términos</button></li><li class="adm" hidden><a href="#panel">Panel</a></li><li><button id="bOrg" type="button">Entrar como admin</button></li></ul><p id="orgInfo" class="note" hidden></p></div>
 </div></footer>
 
 <nav class="bot" aria-label="Menú rápido">
   <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</a>
   <a href="#sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/></svg>Sala</a>
-  <a href="#apuntarse" class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Apuntarme</a>
+  <a href="#draft" class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Draft</a>
   <a href="#partidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Partidos</a>
   <a href="#ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Ranking</a>
 </nav>
@@ -645,8 +648,8 @@ dialog ul{padding-left:20px}
 </dialog>
 <dialog id="dAsk" aria-labelledby="dAskT"><h2 id="dAskT"></h2><p id="dAskP"></p><div class="row"><button class="btn" id="askOk">Sí</button><button class="btn g" id="askNo">Cancelar</button></div></dialog>
 
-<script src="firebase-config.js?v=20261231"></script>
-<script src="app.js?v=20261231"></script>
+<script src="firebase-config.js?v=20261231b"></script>
+<script src="app.js?v=20261231b"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ea,#p1,#p2,#plat,#age,#mEa,#mP1,#mP2,#sEa,#sWhy,#sPts').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

@@ -495,20 +495,22 @@ function openProf(ea){
 }
 
 // ================= ruta y 404 =================
-const ROUTES=['inicio','sala','directo','apuntados','apuntarse','normas','partidos','ranking','historial','noticias','panel'];
+const ROUTES=['inicio','draft','sala','directo','normas','partidos','ranking','historial','noticias','panel'];
 let ready=false;
 function route(){
   let h=decodeURIComponent(location.hash.slice(1))||'inicio',anchor=null;
   if(h==='pizarra'){anchor='pizarra';h='sala'}
-  const bad=!ROUTES.includes(h)||(h==='panel'&&ready&&!admin);
+  if(h==='apuntados'||h==='apuntarse'){if(h==='apuntados')anchor=h;h='draft'}
+  const shown=h==='draft'?['apuntarse','apuntados']:h==='panel'&&!admin?['gate']:[h];
+  const bad=!ROUTES.includes(h);
   $('nf').hidden=!bad;$('main').hidden=bad;
-  document.querySelectorAll('main>[data-v]').forEach(v=>v.classList.toggle('on',!bad&&v.id===h));
+  document.querySelectorAll('main>[data-v]').forEach(v=>v.classList.toggle('on',!bad&&shown.includes(v.id)));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h&&!bad)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(anchor)requestAnimationFrame(()=>$(anchor).scrollIntoView());else scrollTo(0,0);
-  if(h==='panel'&&!admin&&!bad)$('panel').classList.remove('on');
   document.body.classList.toggle('tv-on',h==='directo'&&!bad);if(h==='directo')renderTV();
 }
 addEventListener('hashchange',route);route();
+$('bToList').onclick=()=>$('apuntados').scrollIntoView();
 
 // ================= cookies =================
 if(!store.get('cd-ok'))$('ck').hidden=false;
@@ -625,7 +627,7 @@ const FBC=window.FB_CONFIG;const useFB=!window.claude?.use&&!!FBC?.apiKey;
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
 const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No carga '+src));document.head.appendChild(s)});
 let fbAuth=null;
-function dbDown(msg){const b=$('demo');b.textContent=msg;b.hidden=false;progress('datos');ready=true;route()}
+function dbDown(msg){const b=$('demo');b.textContent=msg;b.hidden=false;progress('datos');ready=true;route();orgBox();if(!fbAuth)$('gateP').textContent='Ahora no hay conexión con la base de datos. Recarga la página.'}
 // Conecta con Firebase: visitantes anónimos; el organizador entra con Google y se reconoce por la colección "admins".
 async function connectFB(){
   await loadJs(SDK+'app-compat.js');await Promise.all([loadJs(SDK+'auth-compat.js'),loadJs(SDK+'firestore-compat.js')]);
@@ -638,12 +640,14 @@ async function connectFB(){
   return{db:fdb,user:usr}
 }
 function orgBox(){
-  const b=$('bOrg');if(!b)return;
-  if(!useFB){b.parentElement.hidden=true;return}
-  const g=user?.google;b.textContent=g?'Salir del modo organizador':'Entrar como organizador';
+  const b=$('bOrg');if(!b)return;const gp=$('gateP'),gb=$('bGate');
+  if(!useFB){b.parentElement.hidden=true;if(ready)gp.textContent='Esta parte es solo para los admins del draft.';return}
+  const g=user?.google;b.textContent=g?'Salir del modo admin':'Entrar como admin';
   const n=$('orgInfo');n.hidden=!(g&&!admin);
-  if(g&&!admin)n.innerHTML=`Has entrado con ${esc(user.email||'Google')}, pero esta cuenta no es organizadora. Tu código: <code>${esc(user.uid)}</code>. Para activarla, crea en Firestore un documento con ese código en la colección <b>admins</b>.`;
+  if(g&&!admin)n.innerHTML=`Has entrado con ${esc(user.email||'Google')}, pero esta cuenta no es admin. Tu código: <code>${esc(user.uid)}</code>. Para activarla, crea en Firestore un documento con ese código en la colección <b>admins</b>.`;
+  if(ready&&!admin){gb.hidden=false;gb.textContent=g?'Cambiar de cuenta':'Entrar con Google';if(g)gp.innerHTML=n.innerHTML;else gp.textContent='Entra con la cuenta de Google que tiene permiso de admin.'}
 }
+$('bGate').onclick=()=>$('bOrg').click();
 $('bOrg')?.addEventListener('click',async()=>{
   if(!fbAuth)return;
   try{if(user?.google){await fbAuth.signOut()}else{await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}location.reload()}
